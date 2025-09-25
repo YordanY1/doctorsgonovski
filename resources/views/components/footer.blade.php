@@ -9,7 +9,7 @@
                     бул. „Шипка“ 23, Пловдив
                 </a>
             </p>
-            <p>Д-р Кристиян Гоновски: <a href="tel:+359899152547" class="hover:underline">+359 899 15 2547</a></p>
+            {{-- <p>Д-р Кристиян Гоновски: <a href="tel:+359899152547" class="hover:underline">+359 899 15 2547</a></p> --}}
             <p>Д-р Иванка Кулевска-Гоновска: <a href="tel:+359897707804" class="hover:underline">+359 897 70 7804</a></p>
             <p>Имейл: <a href="mailto:g.kristijan@yahoo.com" class="hover:underline">g.kristijan@yahoo.com</a></p>
         </div>
