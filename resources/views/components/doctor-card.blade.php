@@ -26,14 +26,16 @@
             <span class="text-sm text-gray-500 mb-4 block">{{ $title }}</span>
         </div>
         <div class="mt-4">
-            @if ($img !== asset('images/doctors/gonovski.jpg'))
+            @if (trim($name) !== 'Д-р Кристиян Гоновски')
+            <div class="mt-4">
                 <a href="{{ $link }}" target="_blank">
                     <button
                         class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-md text-sm font-medium transition w-full">
                         Запази Час
                     </button>
                 </a>
-            @endif
+            </div>
+        @endif
         </div>
 
     </div>
