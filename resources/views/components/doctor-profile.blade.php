@@ -86,11 +86,13 @@
         @endif
 
         {{-- Call-to-action --}}
-        <a href="{{ $link }}" target="_blank">
-            <button
-                class="mt-4 bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold shadow transition">
-                Запази час
-            </button>
-        </a>
+        @if (trim($name) !== 'Д-р Кристиян Гоновски')
+            <a href="{{ $link }}" target="_blank">
+                <button
+                    class="mt-4 bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold shadow transition">
+                    Запази час
+                </button>
+            </a>
+        @endif
     </div>
 </div>
