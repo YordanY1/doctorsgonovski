@@ -1,37 +1,82 @@
-<nav x-data="{ open: false }" class="bg-white shadow-sm">
+@php
+    $links = [
+        ['route' => 'home', 'label' => 'Начало'],
+        ['route' => 'about', 'label' => 'За нас'],
+        ['route' => 'doctors', 'label' => 'Доктори'],
+        ['route' => 'blog', 'label' => 'Блог'],
+        ['route' => 'contact', 'label' => 'Контакти'],
+    ];
+@endphp
+
+<header x-data="{ open: false, scrolled: false }"
+    @scroll.window="scrolled = window.scrollY > 20"
+    class="sticky top-0 z-50 transition-all duration-300"
+    :class="scrolled ? 'bg-white/90 backdrop-blur-md shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)] border-b border-ink-100'
+                     : 'bg-white/80 backdrop-blur-sm border-b border-transparent'">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 items-center">
+        <div class="flex h-18 items-center justify-between gap-4 py-3">
             {{-- Logo --}}
-            <a href="{{ route('home') }}" class="flex items-center space-x-2">
-                <img src="{{ asset('images/logo_heart-1.png') }}" alt="Logo" class="h-10 w-auto">
-                <span class="text-orange-500 font-bold text-xl">Doctors Gonovski</span>
+            <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3 shrink-0">
+                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 ring-1 ring-brand-100">
+                    <img src="{{ asset('images/logo_heart-1.png') }}" alt="Doctors Gonovski" class="h-7 w-auto">
+                </span>
+                <span class="flex flex-col leading-none">
+                    <span class="font-display text-lg font-extrabold text-ink-900">Doctors Gonovski</span>
+                    <span class="mt-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand-600">
+                        Кардиология · Ортопедия
+                    </span>
+                </span>
             </a>
 
             {{-- Desktop nav --}}
-            <div class="hidden lg:flex space-x-6 items-center text-lg">
-                <x-nav-link route="home" label="Начало" />
-                <x-nav-link route="about" label="За нас" />
-                <x-nav-link route="doctors" label="Доктори" />
-                <x-nav-link route="blog" label="Блог" />
-                <x-nav-link route="contact" label="Контакти" />
+            <nav class="hidden lg:flex items-center gap-1">
+                @foreach ($links as $link)
+                    <x-nav-link :route="$link['route']" :label="$link['label']" />
+                @endforeach
+            </nav>
+
+            {{-- Desktop actions --}}
+            <div class="hidden lg:flex items-center gap-3">
+                <a href="tel:+359897707804"
+                    class="flex items-center gap-2 text-sm font-semibold text-ink-700 hover:text-brand-600 transition">
+                    <i class="fas fa-phone text-brand-500"></i>
+                    +359 897 70 7804
+                </a>
+                <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary text-sm">
+                    <i class="fas fa-calendar-check"></i>
+                    Запази час
+                </a>
             </div>
 
-            {{-- Mobile menu toggle --}}
-            <button @click="open = !open" class="lg:hidden text-gray-700 focus:outline-none" aria-label="Toggle menu">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
+            {{-- Mobile toggle --}}
+            <button @click="open = !open" class="lg:hidden grid h-11 w-11 place-items-center rounded-xl text-ink-800 hover:bg-ink-100 transition"
+                aria-label="Меню" :aria-expanded="open">
+                <i x-show="!open" class="fas fa-bars text-xl"></i>
+                <i x-show="open" x-cloak class="fas fa-xmark text-xl"></i>
             </button>
         </div>
     </div>
 
-    {{-- Mobile menu --}}
-    <div x-show="open" x-transition class="lg:hidden px-4 pb-4 space-y-2">
-        <x-nav-link route="home" label="Начало" block />
-        <x-nav-link route="about" label="За нас" block />
-        <x-nav-link route="doctors" label="Доктори" />
-        <x-nav-link route="blog" label="Блог" block />
-        <x-nav-link route="contact" label="Контакти" block />
+    {{-- Mobile drawer --}}
+    <div x-show="open" x-cloak x-collapse class="lg:hidden border-t border-ink-100 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1">
+            @foreach ($links as $link)
+                <a href="{{ route($link['route']) }}" wire:navigate @click="open = false"
+                    class="flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition
+                    {{ Route::currentRouteName() === $link['route'] ? 'bg-brand-50 text-brand-700' : 'text-ink-700 hover:bg-ink-100' }}">
+                    {{ $link['label'] }}
+                    <i class="fas fa-chevron-right text-xs text-ink-400"></i>
+                </a>
+            @endforeach
+
+            <div class="mt-3 grid grid-cols-2 gap-3">
+                <a href="tel:+359897707804" class="btn btn-ghost text-sm">
+                    <i class="fas fa-phone text-brand-500"></i> Обади се
+                </a>
+                <a href="{{ route('contact') }}" wire:navigate @click="open = false" class="btn btn-primary text-sm">
+                    <i class="fas fa-calendar-check"></i> Запази час
+                </a>
+            </div>
+        </div>
     </div>
-</nav>
+</header>

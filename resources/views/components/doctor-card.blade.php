@@ -1,42 +1,57 @@
-@props(['name', 'title', 'img', 'phone', 'whatsapp', 'link'])
+@props([
+    'name',
+    'title',
+    'img',
+    'phone',
+    'whatsapp',
+    'link' => null,
+    'accent' => 'heart-pulse',
+])
 
-<div class="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col h-full">
+@php
+    $showBooking = $link && trim($name) !== 'Д-р Кристиян Гоновски';
+@endphp
+
+<div class="group card overflow-hidden flex flex-col transition duration-300 hover:-translate-y-1 hover:shadow-glow">
     {{-- Image --}}
-    <div class="relative">
+    <div class="relative aspect-[4/5] overflow-hidden">
         <img src="{{ asset($img) }}" alt="{{ $name }}"
-            class="w-full h-72 sm:h-80 md:h-60 object-cover object-top" />
+            class="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/10 to-transparent"></div>
 
-        {{-- Icons --}}
-        <div class="absolute top-3 right-3 flex space-x-2">
-            <a href="tel:{{ $phone }}"
-                class="bg-white p-2 rounded-full text-orange-500 shadow hover:bg-orange-50 transition">
-                <i class="fas fa-phone"></i>
+        {{-- Specialty pill --}}
+        <span class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-brand-700 shadow-sm">
+            <i class="fas fa-{{ $accent }} text-brand-500"></i> {{ $title }}
+        </span>
+
+        {{-- Quick contact --}}
+        <div class="absolute right-4 top-4 flex gap-2">
+            <a href="tel:{{ $phone }}" aria-label="Обади се"
+                class="grid h-9 w-9 place-items-center rounded-full bg-white/95 text-brand-600 shadow-sm hover:bg-brand-500 hover:text-white transition">
+                <i class="fas fa-phone text-sm"></i>
             </a>
-            <a href="https://wa.me/{{ $whatsapp }}"
-                class="bg-white p-2 rounded-full text-green-500 shadow hover:bg-green-50 transition">
+            <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp"
+                class="grid h-9 w-9 place-items-center rounded-full bg-white/95 text-green-600 shadow-sm hover:bg-green-500 hover:text-white transition">
                 <i class="fab fa-whatsapp"></i>
             </a>
         </div>
+
+        {{-- Name over image --}}
+        <div class="absolute inset-x-4 bottom-4 text-white">
+            <p class="font-display text-lg font-bold leading-tight">{{ $name }}</p>
+        </div>
     </div>
 
-    {{-- Content --}}
-    <div class="flex flex-col justify-between flex-1 p-4 text-center">
-        <div>
-            <p class="text-lg font-semibold text-gray-800 leading-tight">{{ $name }}</p>
-            <span class="text-sm text-gray-500 mb-4 block">{{ $title }}</span>
-        </div>
-        <div class="mt-4">
-            @if (trim($name) !== 'Д-р Кристиян Гоновски')
-            <div class="mt-4">
-                <a href="{{ $link }}" target="_blank">
-                    <button
-                        class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-md text-sm font-medium transition w-full">
-                        Запази Час
-                    </button>
-                </a>
-            </div>
+    {{-- Footer --}}
+    <div class="flex items-center justify-between gap-3 p-4">
+        <a href="{{ route('doctors') }}" wire:navigate
+            class="text-sm font-semibold text-ink-600 hover:text-brand-600 transition inline-flex items-center gap-1.5">
+            Профил <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+        @if ($showBooking)
+            <a href="{{ $link }}" target="_blank" rel="noopener" class="btn btn-primary px-4 py-2 text-sm">
+                Запази час
+            </a>
         @endif
-        </div>
-
     </div>
 </div>

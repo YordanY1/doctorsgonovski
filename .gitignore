@@ -1,6 +1,5 @@
 /.phpunit.cache
 /node_modules
-/public/build
 /public/hot
 /public/storage
 /storage/*.key
@@ -21,3 +20,11 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Database dumps must never reach the repository
+*.sql
+*.sql.gz
+
+# Compiled front-end assets ARE committed so the site deploys without a build
+# step on the server. Run `npm run build` before pushing.
+!/public/build

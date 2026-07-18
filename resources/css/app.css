@@ -5,6 +5,405 @@
 @import "swiper/css/navigation";
 @import "swiper/css/pagination";
 
-body {
-    font-family: "Orbitron", sans-serif !important;
+/* =========================================================================
+   Doctors Gonovski — Design System
+   Brand: warm orange (kept) + clinical slate neutrals
+   Type:  Sofia Sans (display, Cyrillic-native) + Inter (body)
+   Signature: live ECG heartbeat trace
+   ========================================================================= */
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Sofia Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+    /* Brand orange — preserved from the original identity */
+    --color-brand-50: #fff7ed;
+    --color-brand-100: #ffedd5;
+    --color-brand-200: #fed7aa;
+    --color-brand-300: #fdba74;
+    --color-brand-400: #fb923c;
+    --color-brand-500: #f97316;
+    --color-brand-600: #ea580c;
+    --color-brand-700: #c2410c;
+    --color-brand-800: #9a3412;
+    --color-brand-900: #7c2d12;
+    --color-brand-950: #431407;
+
+    /* Ink — cool slate scale used for text & surfaces */
+    --color-ink-50: #f8fafc;
+    --color-ink-100: #f1f5f9;
+    --color-ink-200: #e2e8f0;
+    --color-ink-300: #cbd5e1;
+    --color-ink-400: #94a3b8;
+    --color-ink-500: #64748b;
+    --color-ink-600: #475569;
+    --color-ink-700: #334155;
+    --color-ink-800: #1e293b;
+    --color-ink-900: #0f172a;
+    --color-ink-950: #020617;
+
+    --radius-4xl: 2rem;
+    --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.12);
+    --shadow-glow: 0 20px 60px -20px rgb(234 88 12 / 0.45);
+}
+
+/* ------------------------------------------------------------------ base */
+[x-cloak] {
+    display: none !important;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        color: var(--color-ink-800);
+        background-color: #ffffff;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4, h5, .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+    }
+
+    ::selection {
+        background-color: var(--color-brand-500);
+        color: #fff;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+}
+
+/* ------------------------------------------------------------- components */
+@layer components {
+    /* Eyebrow label with an ECG tick */
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-brand-600);
+    }
+
+    .eyebrow::before {
+        content: "";
+        width: 1.6rem;
+        height: 2px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, var(--color-brand-500));
+    }
+
+    /* Primary CTA */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        font-weight: 600;
+        line-height: 1;
+        border-radius: 999px;
+        padding: 0.95rem 1.6rem;
+        transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease, color .25s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        color: #fff;
+        background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-600));
+        box-shadow: 0 10px 24px -10px rgb(234 88 12 / 0.6);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 34px -12px rgb(234 88 12 / 0.7);
+    }
+
+    .btn-ghost {
+        color: var(--color-ink-800);
+        background: rgb(255 255 255 / 0.9);
+        border: 1px solid var(--color-ink-200);
+    }
+
+    .btn-ghost:hover {
+        transform: translateY(-2px);
+        border-color: var(--color-brand-300);
+        color: var(--color-brand-600);
+    }
+
+    .btn-outline-light {
+        color: #fff;
+        border: 1px solid rgb(255 255 255 / 0.4);
+        background: rgb(255 255 255 / 0.06);
+        backdrop-filter: blur(4px);
+    }
+
+    .btn-outline-light:hover {
+        background: rgb(255 255 255 / 0.15);
+        transform: translateY(-2px);
+    }
+
+    /* Surface card */
+    .card {
+        background: #fff;
+        border: 1px solid var(--color-ink-100);
+        border-radius: 1.5rem;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        background: var(--color-brand-50);
+        color: var(--color-brand-700);
+        border: 1px solid var(--color-brand-100);
+    }
+
+    .gradient-text {
+        background: linear-gradient(120deg, var(--color-brand-500), var(--color-brand-700));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+/* --------------------------------------------------- signature: ECG trace */
+.ecg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+}
+
+.ecg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 620;
+    stroke-dashoffset: 620;
+    animation: ecg-trace 3.6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+@keyframes ecg-trace {
+    0%   { stroke-dashoffset: 620; }
+    55%  { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -620; }
+}
+
+/* Divider rule with a heartbeat break */
+.rule-heartbeat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-brand-500);
+}
+
+.rule-heartbeat::before,
+.rule-heartbeat::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, var(--color-ink-200));
+}
+
+.rule-heartbeat::after {
+    background: linear-gradient(90deg, var(--color-ink-200), transparent);
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15%      { transform: scale(1.18); }
+    30%      { transform: scale(1); }
+    45%      { transform: scale(1.1); }
+}
+
+.animate-heartbeat {
+    animation: heartbeat 1.8s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+}
+
+.animate-float {
+    animation: float-slow 6s ease-in-out infinite;
+}
+
+/* reveal on scroll */
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+    animation: rise-in 0.7s ease both;
+}
+
+/* --------------------------------------------------- article typography */
+.article-body {
+    color: var(--color-ink-700);
+    font-size: 1.075rem;
+    line-height: 1.85;
+}
+
+.article-body > * + * {
+    margin-top: 1.15rem;
+}
+
+.article-body h2 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--color-ink-900);
+    margin-top: 2.4rem;
+    line-height: 1.25;
+}
+
+.article-body h3 {
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--color-ink-900);
+    margin-top: 2rem;
+}
+
+.article-body p {
+    color: var(--color-ink-700);
+}
+
+.article-body a {
+    color: var(--color-brand-600);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-brand-200);
+    word-break: break-word;
+}
+
+.article-body a:hover {
+    text-decoration-color: var(--color-brand-500);
+}
+
+.article-body ul,
+.article-body ol {
+    padding-left: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.article-body li {
+    position: relative;
+    padding-left: 1.9rem;
+}
+
+.article-body ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0.35rem;
+    top: 0.68rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-brand-500);
+    box-shadow: 0 0 0 4px var(--color-brand-100);
+}
+
+.article-body ol {
+    counter-reset: li;
+}
+
+.article-body ol > li {
+    counter-increment: li;
+    padding-left: 2.4rem;
+}
+
+.article-body ol > li::before {
+    content: counter(li);
+    position: absolute;
+    left: 0;
+    top: 0.15rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    display: grid;
+    place-items: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: var(--color-brand-700);
+    background: var(--color-brand-50);
+    border: 1px solid var(--color-brand-100);
+    border-radius: 999px;
+}
+
+.article-body ul ul,
+.article-body ul ol,
+.article-body ol ul {
+    margin-top: 0.6rem;
+}
+
+.article-body blockquote {
+    border-left: 3px solid var(--color-brand-500);
+    background: var(--color-brand-50);
+    padding: 1rem 1.4rem;
+    border-radius: 0 1rem 1rem 0;
+    font-style: italic;
+    color: var(--color-ink-800);
+}
+
+.article-body strong {
+    color: var(--color-ink-900);
+    font-weight: 700;
+}
+
+.article-body img {
+    border-radius: 1rem;
+    box-shadow: var(--shadow-soft);
+}
+
+/* --------------------------------------------------------- swiper theming */
+.swiper-pagination-bullet {
+    background: var(--color-ink-300);
+    opacity: 1;
+}
+
+.swiper-pagination-bullet-active {
+    background: var(--color-brand-500);
+    width: 22px;
+    border-radius: 999px;
+}
+
+/* --------------------------------------------------------- accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .ecg path {
+        stroke-dashoffset: 0;
+    }
 }

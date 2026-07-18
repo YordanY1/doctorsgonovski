@@ -1,21 +1,19 @@
-@props(['route', 'label', 'block' => false])
+@props(['route', 'label'])
 
 @php
     $isActive = Route::currentRouteName() === $route;
-    $base = $block
-        ? 'block w-full text-left'
-        : 'inline-block';
-
-    $classes = $isActive
-        ? 'text-orange-500 font-semibold'
-        : 'text-gray-700 hover:text-orange-500';
-
-    $underline = $block ? '' : 'relative group';
 @endphp
 
-<a href="{{ route($route) }}" class="{{ $base }} px-3 py-2 {{ $classes }} {{ $underline }}">
+<a href="{{ route($route) }}" wire:navigate
+    @class([
+        'relative px-4 py-2 text-[0.95rem] font-semibold rounded-full transition-colors duration-200 group',
+        'text-brand-700' => $isActive,
+        'text-ink-600 hover:text-brand-600' => ! $isActive,
+    ])>
     {{ $label }}
-    @unless($block)
-        <span class="absolute left-0 bottom-0 w-0 h-0.5 bg-orange-500 transition-all duration-300 group-hover:w-full"></span>
-    @endunless
+    <span @class([
+        'absolute left-1/2 -translate-x-1/2 bottom-1 h-0.5 rounded-full bg-brand-500 transition-all duration-300',
+        'w-5' => $isActive,
+        'w-0 group-hover:w-5' => ! $isActive,
+    ])></span>
 </a>
