@@ -6,7 +6,7 @@
 
 <a href="{{ route($route) }}" wire:navigate
     @class([
-        'relative px-4 py-2 text-[0.95rem] font-semibold rounded-full transition-colors duration-200 group',
+        'relative whitespace-nowrap px-3 py-2 text-[0.95rem] font-semibold rounded-full transition-colors duration-200 group',
         'text-brand-700' => $isActive,
         'text-ink-600 hover:text-brand-600' => ! $isActive,
     ])>

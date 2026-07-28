@@ -36,13 +36,24 @@
             </nav>
 
             {{-- Desktop actions --}}
-            <div class="hidden lg:flex items-center gap-3">
+            <div class="hidden lg:flex items-center gap-4">
+                {{-- Both numbers on wide screens --}}
+                <div class="hidden xl:flex flex-col items-end leading-tight">
+                    <a href="tel:+359897707804"
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.82rem] font-semibold text-ink-700 hover:text-brand-600 transition">
+                        <i class="fas fa-phone text-[0.7rem] text-brand-500"></i> +359 897 70 7804
+                    </a>
+                    <a href="tel:+359899152547"
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.82rem] font-semibold text-ink-700 hover:text-brand-600 transition">
+                        <i class="fas fa-phone text-[0.7rem] text-brand-500"></i> +359 899 15 2547
+                    </a>
+                </div>
+                {{-- Single compact number on narrower desktop --}}
                 <a href="tel:+359897707804"
-                    class="flex items-center gap-2 text-sm font-semibold text-ink-700 hover:text-brand-600 transition">
-                    <i class="fas fa-phone text-brand-500"></i>
-                    +359 897 70 7804
+                    class="xl:hidden inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-ink-700 hover:text-brand-600 transition">
+                    <i class="fas fa-phone text-brand-500"></i> +359 897 70 7804
                 </a>
-                <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary text-sm">
+                <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary whitespace-nowrap text-sm">
                     <i class="fas fa-calendar-check"></i>
                     Запази час
                 </a>
@@ -71,9 +82,12 @@
 
             <div class="mt-3 grid grid-cols-2 gap-3">
                 <a href="tel:+359897707804" class="btn btn-ghost text-sm">
-                    <i class="fas fa-phone text-brand-500"></i> Обади се
+                    <i class="fas fa-phone text-brand-500"></i> +359 897 70 7804
                 </a>
-                <a href="{{ route('contact') }}" wire:navigate @click="open = false" class="btn btn-primary text-sm">
+                <a href="tel:+359899152547" class="btn btn-ghost text-sm">
+                    <i class="fas fa-phone text-brand-500"></i> +359 899 15 2547
+                </a>
+                <a href="{{ route('contact') }}" wire:navigate @click="open = false" class="btn btn-primary text-sm col-span-2">
                     <i class="fas fa-calendar-check"></i> Запази час
                 </a>
             </div>
