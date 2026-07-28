@@ -144,6 +144,9 @@
                         <a href="tel:+359897707804" class="btn btn-outline-light">
                             <i class="fas fa-phone"></i> +359 897 70 7804
                         </a>
+                        <a href="tel:+359899152547" class="btn btn-outline-light">
+                            <i class="fas fa-phone"></i> +359 899 15 2547
+                        </a>
                     </div>
                 </div>
             </div>
