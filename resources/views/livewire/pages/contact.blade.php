@@ -32,16 +32,22 @@
                         </div>
                     </a>
 
-                    <a href="tel:+359897707804" class="card flex items-start gap-4 p-6 transition hover:-translate-y-0.5 hover:shadow-soft">
+                    <div class="card flex items-start gap-4 p-6">
                         <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                             <i class="fas fa-phone text-lg"></i>
                         </span>
-                        <div>
-                            <p class="font-display font-bold text-ink-900">Телефон</p>
-                            <p class="mt-1 text-ink-600">+359 897 70 7804</p>
-                            <p class="mt-1 text-sm text-ink-400">Д-р Иванка Кулевска-Гоновска</p>
+                        <div class="space-y-3">
+                            <p class="font-display font-bold text-ink-900">Телефони</p>
+                            <div>
+                                <a href="tel:+359897707804" class="font-medium text-ink-700 hover:text-brand-600 transition">+359 897 70 7804</a>
+                                <p class="text-sm text-ink-400">Д-р Иванка Кулевска-Гоновска</p>
+                            </div>
+                            <div>
+                                <a href="tel:+359899152547" class="font-medium text-ink-700 hover:text-brand-600 transition">+359 899 15 2547</a>
+                                <p class="text-sm text-ink-400">Д-р Кристиян Гоновски</p>
+                            </div>
                         </div>
-                    </a>
+                    </div>
 
                     <a href="mailto:g.kristijan@yahoo.com" class="card flex items-start gap-4 p-6 transition hover:-translate-y-0.5 hover:shadow-soft">
                         <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">

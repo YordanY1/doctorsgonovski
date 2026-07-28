@@ -81,9 +81,14 @@
                     </li>
                     <li class="flex items-start gap-3">
                         <i class="fas fa-phone mt-1 text-brand-500"></i>
-                        <a href="tel:+359897707804" class="text-ink-400 hover:text-brand-400 transition">
-                            +359 897 70 7804
-                        </a>
+                        <div class="space-y-1">
+                            <a href="tel:+359897707804" class="block text-ink-400 hover:text-brand-400 transition">
+                                +359 897 70 7804 <span class="text-ink-500">· д-р Кулевска-Гоновска</span>
+                            </a>
+                            <a href="tel:+359899152547" class="block text-ink-400 hover:text-brand-400 transition">
+                                +359 899 15 2547 <span class="text-ink-500">· д-р Гоновски</span>
+                            </a>
+                        </div>
                     </li>
                     <li class="flex items-start gap-3">
                         <i class="fas fa-envelope mt-1 text-brand-500"></i>
