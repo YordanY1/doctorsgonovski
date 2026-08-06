@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    /*
+    | Google tracking — GA4 + Google Ads conversion tracking. All values are
+    | optional: when they are empty, no tracking scripts are rendered, so the
+    | site ships safely before the accounts exist. Fill these in .env once the
+    | Google Ads / GA4 accounts are created.
+    */
+    'google' => [
+        'analytics_id' => env('GOOGLE_ANALYTICS_ID'),   // GA4 measurement id, e.g. G-XXXXXXXXXX
+        'ads_id' => env('GOOGLE_ADS_ID'),               // Google Ads id, e.g. AW-XXXXXXXXXX
+        'ads_call_label' => env('GOOGLE_ADS_CALL_LABEL'),
+        'ads_form_label' => env('GOOGLE_ADS_FORM_LABEL'),
+        'ads_book_label' => env('GOOGLE_ADS_BOOK_LABEL'),
+    ],
+
 ];

@@ -16,7 +16,7 @@
             </p>
 
             <div class="mt-8 flex flex-wrap items-center gap-4">
-                <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary">
+                <a href="{{ route('contact') }}" wire:navigate data-track="book" class="btn btn-primary">
                     <i class="fas fa-calendar-check"></i> Запази час
                 </a>
                 <a href="#intro" class="btn btn-outline-light">
@@ -137,7 +137,7 @@
                         Не отлагайте грижата за здравето си. Запишете час днес — ние сме насреща.
                     </p>
                     <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-                        <a href="{{ route('contact') }}" wire:navigate
+                        <a href="{{ route('contact') }}" wire:navigate data-track="book"
                             class="btn bg-white text-brand-700 hover:-translate-y-0.5 hover:shadow-lg">
                             <i class="fas fa-calendar-check"></i> Запази час
                         </a>

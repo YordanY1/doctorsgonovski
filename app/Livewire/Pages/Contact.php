@@ -2,16 +2,20 @@
 
 namespace App\Livewire\Pages;
 
-use Livewire\Component;
-use Illuminate\Support\Facades\Mail;
 use App\Mail\ContactFormMail;
+use Illuminate\Support\Facades\Mail;
+use Livewire\Component;
 
 class Contact extends Component
 {
     public $fullName;
+
     public $emailAddress;
+
     public $subject;
+
     public $message;
+
     public $success = false;
 
     public function send()
@@ -34,6 +38,8 @@ class Contact extends Component
 
         $this->reset(['fullName', 'emailAddress', 'subject', 'message']);
         $this->success = true;
+
+        $this->dispatch('contact-submitted');
     }
 
     public function render()

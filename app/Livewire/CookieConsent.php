@@ -10,13 +10,15 @@ class CookieConsent extends Component
 
     public function mount()
     {
-        $this->show = !request()->cookie('cookie_consent_accepted');
+        $this->show = ! request()->cookie('cookie_consent_accepted');
     }
 
     public function accept()
     {
         cookie()->queue(cookie('cookie_consent_accepted', true, 60 * 24 * 30));
         $this->show = false;
+
+        $this->dispatch('cookie-consent-granted');
     }
 
     public function decline()
