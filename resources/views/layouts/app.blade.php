@@ -41,10 +41,10 @@
     <meta property="og:site_name" content="Doctors Gonovski">
     <meta name="twitter:card" content="summary_large_image">
 
-    {{-- Structured data --}}
+    {{-- Structured data. "@@context" is escaped: Laravel 12 ships a @context Blade directive. --}}
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
+        "@@context": "https://schema.org",
         "@type": "MedicalClinic",
         "name": "Doctors Gonovski",
         "description": "Медицински кабинет по кардиология и ортопедия в Пловдив.",
