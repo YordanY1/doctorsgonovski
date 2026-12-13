@@ -125,10 +125,6 @@
                 </div>
             @endif
 
-            @if ($superdoc)
-                <x-superdoc-reviews :doctor="$superdoc" class="border-t border-ink-100 pt-6" />
-            @endif
-
             <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-6">
                 @if ($showBooking)
                     <a href="{{ $link }}" target="_blank" rel="noopener" class="btn btn-primary">
@@ -141,4 +137,8 @@
             </div>
         </div>
     </div>
+
+    @if ($superdoc)
+        <x-superdoc-reviews :doctor="$superdoc" class="border-t border-ink-100 p-7 lg:p-10" />
+    @endif
 </article>
