@@ -5,6 +5,7 @@
     'phone',
     'whatsapp',
     'link' => null,
+    'superdoc' => null,
     'accent' => 'heart-pulse',
     'education' => null,
     'qualifications' => [],
@@ -122,6 +123,10 @@
                         <p class="mt-2 leading-relaxed text-ink-600">{{ $biographyText }}</p>
                     </div>
                 </div>
+            @endif
+
+            @if ($superdoc)
+                <x-superdoc-reviews :doctor="$superdoc" class="border-t border-ink-100 pt-6" />
             @endif
 
             <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-6">
