@@ -6,10 +6,12 @@ use App\Livewire\Pages\BlogPost;
 use App\Models\Post;
 use Database\Factories\PostFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\InteractsWithAdminPanel;
 use Tests\TestCase;
 
 class BlogTest extends TestCase
 {
+    use InteractsWithAdminPanel;
     use RefreshDatabase;
 
     public function test_blog_index_shows_empty_state_without_posts(): void
@@ -117,5 +119,48 @@ class BlogTest extends TestCase
 
         $this->assertSame('koga-da-posetim-kardiolog', $post->slug);
         $this->get('/blog/koga-da-posetim-kardiolog')->assertOk();
+    }
+
+    public function test_drafts_are_hidden_from_the_blog_index_and_related_posts(): void
+    {
+        $published = PostFactory::new()->inCategory('Новини')->create(['title' => 'Публикувана новина']);
+        $draft = PostFactory::new()->inCategory('Новини')->draft()->create(['title' => 'Скрита чернова']);
+
+        $this->get(route('blog'))
+            ->assertOk()
+            ->assertSee($published->title)
+            ->assertDontSee($draft->title);
+
+        $this->get(route('blog.show', $published->slug))
+            ->assertOk()
+            ->assertDontSee($draft->title);
+    }
+
+    public function test_a_draft_is_hidden_from_visitors_but_admins_can_preview_it(): void
+    {
+        $draft = PostFactory::new()->draft()->create(['title' => 'Чернова за преглед']);
+
+        $this->get(route('blog.show', $draft->slug))->assertNotFound();
+
+        $this->actingAs($this->createUserOutsideAllowList())
+            ->get(route('blog.show', $draft->slug))
+            ->assertNotFound();
+
+        $this->actingAs($this->createPanelAdmin())
+            ->get(route('blog.show', $draft->slug))
+            ->assertOk()
+            ->assertSee('Чернова за преглед');
+    }
+
+    public function test_meta_description_of_a_cyrillic_post_is_cut_on_whole_characters(): void
+    {
+        $post = PostFactory::new()->create([
+            'content' => '<p>'.str_repeat('Профилактиката на сърдечно-съдовите заболявания е важна. ', 6).'</p>',
+        ]);
+
+        $html = (string) $this->get(route('blog.show', $post->slug))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#<meta name="description"\s+content="(Профилактиката[^"]{100,}\.\.\.)">#u', $html);
+        $this->assertTrue(mb_check_encoding($html, 'UTF-8'));
     }
 }

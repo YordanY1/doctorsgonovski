@@ -60,4 +60,22 @@ class PostFactory extends Factory
             'external_url' => $url,
         ]);
     }
+
+    public function draft(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_draft' => true,
+        ]);
+    }
+
+    public function fromFacebook(?string $facebookPostId = null): static
+    {
+        $facebookPostId ??= fake()->unique()->numerify('1000########_2000########');
+
+        return $this->state(fn (array $attributes): array => [
+            'facebook_post_id' => $facebookPostId,
+            'external_url' => 'https://www.facebook.com/'.str_replace('_', '/posts/', $facebookPostId),
+            'excerpt' => 'Новини',
+        ]);
+    }
 }

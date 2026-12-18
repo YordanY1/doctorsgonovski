@@ -12,11 +12,14 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Forms\Set;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 class PostResource extends Resource
@@ -111,11 +114,20 @@ class PostResource extends Resource
                                     ->native(false)
                                     ->displayFormat('d.m.Y H:i'),
 
+                                Toggle::make('is_draft')
+                                    ->label('Чернова')
+                                    ->helperText('Черновите не се показват на сайта.'),
+
                                 TextInput::make('external_url')
                                     ->label('Външен линк')
                                     ->placeholder('https://...')
                                     ->url()
                                     ->helperText('По избор — към оригиналния източник.'),
+
+                                Placeholder::make('facebook_source')
+                                    ->label('Източник')
+                                    ->content('Импортирана автоматично от Facebook страницата.')
+                                    ->visible(fn (?Post $record): bool => (bool) $record?->isFromFacebook()),
 
                                 Placeholder::make('created_at_info')
                                     ->label('Създадена')
@@ -157,7 +169,11 @@ class PostResource extends Resource
                 Tables\Columns\TextColumn::make('title')
                     ->label('Заглавие')
                     ->weight('semibold')
-                    ->description(fn (Post $record): ?string => $record->external_url ? 'Външен източник' : null)
+                    ->description(fn (Post $record): ?string => match (true) {
+                        $record->isFromFacebook() => 'От Facebook',
+                        filled($record->external_url) => 'Външен източник',
+                        default => null,
+                    })
                     ->limit(55)
                     ->tooltip(fn (Post $record): string => $record->title)
                     ->searchable()
@@ -172,6 +188,13 @@ class PostResource extends Resource
                         'Интервю' => 'warning',
                         default => 'gray',
                     }),
+
+                Tables\Columns\TextColumn::make('is_draft')
+                    ->label('Статус')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Чернова' : 'Публикувана')
+                    ->color(fn (bool $state): string => $state ? 'warning' : 'success')
+                    ->sortable(),
 
                 Tables\Columns\IconColumn::make('external_url')
                     ->label('Линк')
@@ -189,6 +212,19 @@ class PostResource extends Resource
                 Tables\Filters\SelectFilter::make('excerpt')
                     ->label('Категория')
                     ->options(self::CATEGORIES),
+
+                Tables\Filters\TernaryFilter::make('is_draft')
+                    ->label('Статус')
+                    ->placeholder('Всички')
+                    ->trueLabel('Чернови')
+                    ->falseLabel('Публикувани'),
+
+                Tables\Filters\TernaryFilter::make('facebook_post_id')
+                    ->label('Източник')
+                    ->nullable()
+                    ->placeholder('Всички')
+                    ->trueLabel('От Facebook')
+                    ->falseLabel('Добавени ръчно'),
             ])
             ->actions([
                 Tables\Actions\Action::make('view')
@@ -202,6 +238,18 @@ class PostResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('publish')
+                        ->label('Публикувай')
+                        ->icon('heroicon-o-eye')
+                        ->color('success')
+                        ->action(fn (Collection $records) => self::setDraft($records, false))
+                        ->deselectRecordsAfterCompletion(),
+                    Tables\Actions\BulkAction::make('unpublish')
+                        ->label('Скрий (чернова)')
+                        ->icon('heroicon-o-eye-slash')
+                        ->color('warning')
+                        ->action(fn (Collection $records) => self::setDraft($records, true))
+                        ->deselectRecordsAfterCompletion(),
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
@@ -209,6 +257,19 @@ class PostResource extends Resource
             ->emptyStateHeading('Все още няма статии')
             ->emptyStateDescription('Създайте първата статия за блога.')
             ->emptyStateIcon('heroicon-o-newspaper');
+    }
+
+    /**
+     * @param  Collection<int, Post>  $records
+     */
+    protected static function setDraft(Collection $records, bool $isDraft): void
+    {
+        Post::query()->whereKey($records->modelKeys())->update(['is_draft' => $isDraft]);
+
+        Notification::make()
+            ->title(($isDraft ? 'Скрити статии: ' : 'Публикувани статии: ').$records->count())
+            ->success()
+            ->send();
     }
 
     public static function getRelations(): array

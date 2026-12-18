@@ -49,4 +49,18 @@ return [
         'ads_book_label' => env('GOOGLE_ADS_BOOK_LABEL'),
     ],
 
+    /*
+    | Facebook Page → blog sync (php artisan facebook:sync-posts). The page token
+    | is a never-expiring Page access token issued for FACEBOOK_PAGE_ID. While
+    | either value is empty the scheduled sync does not run.
+    */
+    'facebook' => [
+        'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v25.0'),
+        'page_id' => env('FACEBOOK_PAGE_ID'),
+        'page_token' => env('FACEBOOK_PAGE_TOKEN'),
+        'min_length' => (int) env('FACEBOOK_MIN_LENGTH', 200),  // shorter posts (e.g. "closed on 24.12") are skipped
+        'category' => env('FACEBOOK_POST_CATEGORY', 'Новини'),
+        'alert_email' => env('FACEBOOK_ALERT_EMAIL'),           // who gets an e-mail when the sync breaks
+    ],
+
 ];

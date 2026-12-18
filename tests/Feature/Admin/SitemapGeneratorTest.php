@@ -111,6 +111,21 @@ class SitemapGeneratorTest extends TestCase
         $this->assertCommittedSitemapIsUntouched();
     }
 
+    public function test_sitemap_leaves_out_draft_posts(): void
+    {
+        $sandbox = $this->sandboxPublicPath();
+        $published = PostFactory::new()->create();
+        $draft = PostFactory::new()->draft()->create();
+
+        $this->artisan('sitemap:generate')->assertSuccessful();
+
+        $locations = $this->sitemapLocations($sandbox.DIRECTORY_SEPARATOR.'sitemap.xml');
+
+        $this->assertContains(route('blog.show', $published->slug), $locations);
+        $this->assertNotContains(route('blog.show', $draft->slug), $locations);
+        $this->assertCommittedSitemapIsUntouched();
+    }
+
     private function sandboxPublicPath(): string
     {
         $this->sandboxPublicPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'sitemap-test-'.Str::random(12);
