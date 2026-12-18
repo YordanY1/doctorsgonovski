@@ -24,7 +24,7 @@ class GenerateSitemap extends Command
         $sitemap->add(Url::create(route('blog')));
         $sitemap->add(Url::create(route('terms-of-use')));
 
-        foreach (Post::all() as $post) {
+        foreach (Post::published()->get() as $post) {
             $sitemap->add(
                 Url::create(route('blog.show', $post->slug))
                     ->setLastModificationDate($post->updated_at ?? Carbon::now())

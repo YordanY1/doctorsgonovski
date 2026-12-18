@@ -12,7 +12,9 @@ use Filament\Actions\DeleteAction;
 use Filament\Tables\Actions\DeleteAction as TableDeleteAction;
 use Filament\Tables\Actions\DeleteBulkAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -290,5 +292,101 @@ class PostResourceTest extends TestCase
             ->callTableBulkAction(DeleteBulkAction::class, $bulk);
 
         $this->assertDatabaseCount('posts', 0);
+    }
+
+    public function test_admin_can_save_a_post_as_a_draft(): void
+    {
+        $post = PostFactory::new()->create();
+
+        Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
+            ->fillForm(['is_draft' => true])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue($post->refresh()->is_draft);
+    }
+
+    public function test_edit_form_marks_posts_imported_from_facebook(): void
+    {
+        $imported = PostFactory::new()->fromFacebook()->create();
+        $manual = PostFactory::new()->create();
+
+        Livewire::test(EditPost::class, ['record' => $imported->getRouteKey()])
+            ->assertSee('Импортирана автоматично от Facebook страницата.');
+
+        Livewire::test(EditPost::class, ['record' => $manual->getRouteKey()])
+            ->assertDontSee('Импортирана автоматично от Facebook страницата.');
+    }
+
+    public function test_bulk_actions_publish_and_hide_posts(): void
+    {
+        $drafts = PostFactory::new()->draft()->count(2)->create();
+        $other = PostFactory::new()->draft()->create();
+
+        Livewire::test(ListPosts::class)
+            ->callTableBulkAction('publish', $drafts)
+            ->assertNotified('Публикувани статии: 2');
+
+        $this->assertSame([false, false], $drafts->map(fn (Post $post): bool => $post->refresh()->is_draft)->all());
+        $this->assertTrue($other->refresh()->is_draft);
+
+        Livewire::test(ListPosts::class)
+            ->callTableBulkAction('unpublish', $drafts)
+            ->assertNotified('Скрити статии: 2');
+
+        $this->assertSame([true, true], $drafts->map(fn (Post $post): bool => $post->refresh()->is_draft)->all());
+    }
+
+    public function test_table_filters_by_status_and_source(): void
+    {
+        $published = PostFactory::new()->create();
+        $draft = PostFactory::new()->draft()->create();
+        $imported = PostFactory::new()->fromFacebook()->create();
+
+        Livewire::test(ListPosts::class)
+            ->filterTable('is_draft', true)
+            ->assertCanSeeTableRecords([$draft])
+            ->assertCanNotSeeTableRecords([$published, $imported])
+            ->resetTableFilters()
+            ->filterTable('facebook_post_id', true)
+            ->assertCanSeeTableRecords([$imported])
+            ->assertCanNotSeeTableRecords([$published, $draft])
+            ->resetTableFilters()
+            ->filterTable('facebook_post_id', false)
+            ->assertCanSeeTableRecords([$published, $draft])
+            ->assertCanNotSeeTableRecords([$imported]);
+    }
+
+    public function test_facebook_sync_action_is_hidden_until_the_page_is_configured(): void
+    {
+        config(['services.facebook.page_id' => null, 'services.facebook.page_token' => null]);
+
+        Livewire::test(ListPosts::class)->assertActionHidden('syncFacebook');
+    }
+
+    public function test_facebook_sync_action_runs_the_sync_and_reports_the_result(): void
+    {
+        config([
+            'services.facebook.graph_version' => 'v25.0',
+            'services.facebook.page_id' => '111222333',
+            'services.facebook.page_token' => 'secret-page-token',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake([
+            'graph.facebook.com/*' => Http::sequence()
+                ->push(['data' => []])
+                ->push(['error' => ['message' => 'Invalid OAuth access token', 'code' => 190]], 400),
+        ]);
+
+        Livewire::test(ListPosts::class)
+            ->assertActionVisible('syncFacebook')
+            ->callAction('syncFacebook')
+            ->assertNotified('Синхронизацията приключи');
+
+        Livewire::test(ListPosts::class)
+            ->callAction('syncFacebook')
+            ->assertNotified('Синхронизацията не успя');
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/111222333/posts'));
     }
 }
