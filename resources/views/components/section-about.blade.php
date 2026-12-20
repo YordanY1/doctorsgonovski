@@ -16,13 +16,9 @@
         </div>
 
         <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:max-w-3xl lg:mx-auto">
-            <x-doctor-card name="Д-р Иванка Кулевска-Гоновска" title="Кардиолог" img="images/doctors/gonovskaa.jpg"
-                phone="+359899152547" whatsapp="+359899152547" accent="heart-pulse"
-                link="https://superdoc.bg/lekar/d-r-ivanka-kulevska-gonovska-9946" />
+            <x-doctor-card doctor="kulevska-gonovska" title="Кардиолог" accent="heart-pulse" />
 
-            <x-doctor-card name="Д-р Кристиян Гоновски" title="Ортопед" img="images/doctors/gonovski.jpg"
-                phone="+359899152547" whatsapp="+359899152547" accent="bone"
-                link="https://superdoc.bg/lekar/d-r-kristian-gonovski-9873" />
+            <x-doctor-card doctor="gonovski" title="Ортопед" accent="bone" />
         </div>
     </div>
 </section>

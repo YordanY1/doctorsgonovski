@@ -98,14 +98,14 @@
             @endphp
 
             <div class="relative mt-12 group">
-                <div class="swiper mySwiper overflow-hidden rounded-4xl bg-ink-950 shadow-soft ring-1 ring-ink-100">
+                <div class="swiper mySwiper overflow-hidden rounded-4xl bg-ink-100 shadow-soft ring-1 ring-ink-100">
                     <div class="swiper-wrapper">
                         @foreach ($gallery as $i => $img)
                             <div class="swiper-slide">
                                 <div class="relative h-[360px] w-full overflow-hidden sm:h-[500px] lg:h-[620px]">
                                     {{-- Blurred fill so mixed portrait/landscape photos never get cropped --}}
                                     <img src="{{ asset('images/about/' . $img) }}" alt="" aria-hidden="true"
-                                        class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+                                        class="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl saturate-150">
 
                                     {{-- The photo itself, always shown in full --}}
                                     <img src="{{ asset('images/about/' . $img) }}"

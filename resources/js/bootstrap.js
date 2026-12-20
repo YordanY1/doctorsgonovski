@@ -1,10 +1,7 @@
 import axios from "axios";
 window.axios = axios;
 
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
-
+// Swiper styles come from resources/css/app.css, before the site theming that overrides them.
 import Swiper from "swiper";
 import { Navigation, Pagination, Autoplay, Keyboard, A11y } from "swiper/modules";
 

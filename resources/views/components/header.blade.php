@@ -37,22 +37,16 @@
 
             {{-- Desktop actions --}}
             <div class="hidden lg:flex items-center gap-4">
-                {{-- Both numbers on wide screens --}}
+                {{-- Both numbers on wide screens; narrower ones reach them through "Запази час" --}}
                 <div class="hidden xl:flex flex-col items-end leading-tight">
-                    <a href="tel:+359897707804"
-                        class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.82rem] font-semibold text-ink-700 hover:text-brand-600 transition">
-                        <i class="fas fa-phone text-[0.7rem] text-brand-500"></i> +359 897 70 7804
-                    </a>
-                    <a href="tel:+359899152547"
-                        class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.82rem] font-semibold text-ink-700 hover:text-brand-600 transition">
-                        <i class="fas fa-phone text-[0.7rem] text-brand-500"></i> +359 899 15 2547
-                    </a>
+                    @foreach (config('clinic.doctors') as $doctor)
+                        <a href="tel:{{ $doctor['phone'] }}"
+                            class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.82rem] font-semibold text-ink-700 hover:text-brand-600 transition">
+                            <span class="text-[0.7rem] font-medium text-ink-400">{{ $doctor['role'] }}</span>
+                            <i class="fas fa-phone text-[0.7rem] text-brand-500"></i> {{ $doctor['phone_display'] }}
+                        </a>
+                    @endforeach
                 </div>
-                {{-- Single compact number on narrower desktop --}}
-                <a href="tel:+359897707804"
-                    class="xl:hidden inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-ink-700 hover:text-brand-600 transition">
-                    <i class="fas fa-phone text-brand-500"></i> +359 897 70 7804
-                </a>
                 <a href="{{ route('contact') }}" data-booking class="btn btn-primary whitespace-nowrap text-sm">
                     <i class="fas fa-calendar-check"></i>
                     Запази час
@@ -81,12 +75,12 @@
             @endforeach
 
             <div class="mt-3 grid grid-cols-2 gap-3">
-                <a href="tel:+359897707804" class="btn btn-ghost text-sm">
-                    <i class="fas fa-phone text-brand-500"></i> +359 897 70 7804
-                </a>
-                <a href="tel:+359899152547" class="btn btn-ghost text-sm">
-                    <i class="fas fa-phone text-brand-500"></i> +359 899 15 2547
-                </a>
+                @foreach (config('clinic.doctors') as $doctor)
+                    <a href="tel:{{ $doctor['phone'] }}" class="btn btn-ghost col-span-2 justify-between text-sm">
+                        <span class="font-medium text-ink-400">{{ $doctor['role'] }}</span>
+                        <span class="whitespace-nowrap"><i class="fas fa-phone text-brand-500"></i> {{ $doctor['phone_display'] }}</span>
+                    </a>
+                @endforeach
                 <a href="{{ route('contact') }}" @click="open = false" data-booking class="btn btn-primary text-sm col-span-2">
                     <i class="fas fa-calendar-check"></i> Запази час
                 </a>

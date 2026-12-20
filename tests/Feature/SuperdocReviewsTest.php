@@ -44,14 +44,20 @@ class SuperdocReviewsTest extends TestCase
 
     public function test_reviews_section_is_hidden_for_doctor_without_embed_code(): void
     {
-        $html = view('components.doctor-profile', [
+        config(['clinic.doctors.missing-doctor' => [
             'name' => 'Д-р Тест',
-            'title' => 'Тест',
-            'img' => 'doctors/test.jpg',
+            'photo' => 'images/doctors/test.jpg',
             'phone' => '+359000000000',
-            'whatsapp' => '+359000000000',
-            'superdoc' => 'missing-doctor',
+            'phone_display' => '+359 000 00 0000',
+            'superdoc_url' => null,
+        ]]);
+
+        $html = view('components.doctor-profile', [
+            'doctor' => 'missing-doctor',
+            'title' => 'Тест',
         ])->render();
+
+        $this->assertStringContainsString('Д-р Тест', $html);
 
         $this->assertStringNotContainsString('data-superdoc-reviews', $html);
     }

@@ -5,10 +5,10 @@
 <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center {{ $iconSize }} text-white/30"></i>
 
 @if ($coverUrl = $post->coverUrl())
-    <div class="absolute inset-0 bg-ink-950">
+    <div class="absolute inset-0 bg-ink-100">
         <img src="{{ $coverUrl }}" alt="" aria-hidden="true" loading="{{ $loading }}" decoding="async"
             onerror="this.parentElement.remove()"
-            class="h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+            class="h-full w-full scale-125 object-cover opacity-60 blur-2xl saturate-150">
     </div>
     <img src="{{ $coverUrl }}" alt="{{ $post->title }}" loading="{{ $loading }}" decoding="async"
         onerror="this.remove()"

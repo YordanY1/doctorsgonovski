@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Console\Commands\SyncFacebookPosts;
 use App\Mail\FacebookSyncFailedMail;
 use App\Models\Post;
+use App\Support\FacebookPostTitle;
 use Database\Factories\PostFactory;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -145,12 +146,59 @@ class SyncFacebookPostsTest extends TestCase
 
         $this->assertSame('Днес ще ви разкажем за профилактиката на сърдечно-съдовите заболявания', $titles[0]);
         $this->assertStringEndsWith('…', $titles[1]);
-        $this->assertLessThanOrEqual(131, mb_strlen($titles[1]));
+        $this->assertLessThanOrEqual(FacebookPostTitle::MAX_LENGTH, mb_strlen($titles[1]));
         $this->assertSame('Нашият екип посреща нова колега – д-р', $titles[2]);
 
         foreach ($titles as $title) {
             $this->assertTrue(mb_check_encoding($title, 'UTF-8'), "Broken UTF-8 in title: {$title}");
         }
+    }
+
+    public function test_long_titles_end_where_they_read_as_a_whole_instead_of_with_an_ellipsis(): void
+    {
+        $this->fakeFacebook([[
+            $this->facebookPost('1', '🫀 Д-р Гоновска взе участие в EACVI 2026 – конгреса на Европейската асоциация по '
+                .'сърдечно-съдова образна диагностика към Европейското дружество по кардиология (ESC).'."\n\n".self::FILLER),
+            $this->facebookPost('2', 'Д-р Иванка Кулевска-Гоновска взе участие в научния симпозиум „Въведение в '
+                .'електрофизиологията“, организиран от Дружеството на кардиолозите в България и водещи специалисти.'
+                ."\n\n".self::FILLER),
+            $this->facebookPost('3', 'Зимата наближава! Как студеното време влияе на сърцето, ставите и цялостното ни здраве '
+                .'и какво можем да направим, за да се предпазим през студените месеци на годината'."\n\n".self::FILLER),
+        ]]);
+
+        $this->artisan('facebook:sync-posts')->assertSuccessful();
+
+        $this->assertSame([
+            'Д-р Гоновска взе участие в EACVI 2026',
+            'Д-р Иванка Кулевска-Гоновска взе участие в научния симпозиум „Въведение в електрофизиологията“',
+            'Зимата наближава! Как студеното време влияе на сърцето',
+        ], Post::query()->orderBy('facebook_post_id')->pluck('title')->all());
+    }
+
+    public function test_titles_cut_with_an_ellipsis_by_earlier_imports_are_shortened_once(): void
+    {
+        $content = '<p>Д-р Гоновска взе участие в EACVI 2026 – конгреса на Европейската асоциация по '
+            .'сърдечно-съдова образна диагностика към Европейското дружество по кардиология (ESC).<br>'
+            .'Милано, Италия</p>';
+        $cut = PostFactory::new()->create([
+            'title' => 'Д-р Гоновска взе участие в EACVI 2026 – конгреса на Европейската асоциация по сърдечно-съдова…',
+            'slug' => 'd-r-gonovska-eacvi',
+            'content' => $content,
+            'facebook_post_id' => self::PAGE_ID.'_1',
+        ]);
+        $edited = PostFactory::new()->create([
+            'title' => 'Заглавие, написано в админа',
+            'content' => $content,
+            'facebook_post_id' => self::PAGE_ID.'_2',
+        ]);
+        $handWritten = PostFactory::new()->create(['title' => 'Статия от сайта…', 'content' => $content]);
+
+        (require database_path('migrations/2026_12_20_131135_shorten_cut_facebook_post_titles.php'))->up();
+
+        $this->assertSame('Д-р Гоновска взе участие в EACVI 2026', $cut->fresh()->title);
+        $this->assertSame('d-r-gonovska-eacvi', $cut->fresh()->slug);
+        $this->assertSame('Заглавие, написано в админа', $edited->fresh()->title);
+        $this->assertSame('Статия от сайта…', $handWritten->fresh()->title);
     }
 
     public function test_post_text_is_escaped_and_links_become_clickable(): void

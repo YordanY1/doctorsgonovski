@@ -20,9 +20,10 @@ return [
     | Doctors
     |--------------------------------------------------------------------------
     |
-    | Used by the "Запази час" window and the contact form. Online booking
-    | (Superdoc) is offered only where `superdoc_url` is set: д-р Гоновски's
-    | booking button was removed from the site on purpose in 2025.
+    | The single source for names, photos and phone numbers: the "Запази час"
+    | window, the contact form, the doctor cards and the phone buttons read
+    | it. Online booking (Superdoc) is offered only where `superdoc_url` is
+    | set: д-р Гоновски's booking button was removed on purpose in 2025.
     |
     */
 
@@ -30,6 +31,7 @@ return [
         'kulevska-gonovska' => [
             'name' => 'Д-р Иванка Кулевска-Гоновска',
             'specialty' => 'Кардиология',
+            'role' => 'Кардиолог',
             'icon' => 'heart-pulse',
             'photo' => 'images/doctors/gonovskaa.jpg',
             'phone' => '+359897707804',
@@ -39,6 +41,7 @@ return [
         'gonovski' => [
             'name' => 'Д-р Кристиян Гоновски',
             'specialty' => 'Ортопедия и травматология',
+            'role' => 'Ортопед',
             'icon' => 'bone',
             'photo' => 'images/doctors/gonovski.jpg',
             'phone' => '+359899152547',
