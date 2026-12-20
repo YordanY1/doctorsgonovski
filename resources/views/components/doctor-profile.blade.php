@@ -1,11 +1,6 @@
 @props([
-    'name',
+    'doctor',
     'title',
-    'img',
-    'phone',
-    'whatsapp',
-    'link' => null,
-    'superdoc' => null,
     'accent' => 'heart-pulse',
     'education' => null,
     'qualifications' => [],
@@ -15,24 +10,25 @@
 ])
 
 @php
-    $showBooking = $link && trim($name) !== 'Д-р Кристиян Гоновски';
+    $profile = config("clinic.doctors.{$doctor}");
+    $name = $profile['name'];
 @endphp
 
 <article class="card overflow-hidden">
     <div class="grid lg:grid-cols-[400px_1fr]">
         {{-- Image column --}}
         <div class="relative min-h-[420px] lg:min-h-full">
-            <img src="{{ asset('images/' . $img) }}" alt="{{ $name }}"
+            <img src="{{ asset($profile['photo']) }}" alt="{{ $name }}"
                 class="absolute inset-0 h-full w-full object-cover object-top">
             <div class="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-ink-950/20"></div>
 
             {{-- Contact actions --}}
             <div class="absolute right-4 top-4 flex gap-2">
-                <a href="tel:{{ $phone }}" aria-label="Обади се"
+                <a href="tel:{{ $profile['phone'] }}" aria-label="Обади се на {{ $name }}"
                     class="grid h-10 w-10 place-items-center rounded-full bg-white/95 text-brand-600 shadow hover:bg-brand-500 hover:text-white transition">
                     <i class="fas fa-phone"></i>
                 </a>
-                <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp"
+                <a href="https://wa.me/{{ ltrim($profile['phone'], '+') }}" target="_blank" rel="noopener" aria-label="WhatsApp"
                     class="grid h-10 w-10 place-items-center rounded-full bg-white/95 text-green-600 shadow hover:bg-green-500 hover:text-white transition">
                     <i class="fab fa-whatsapp"></i>
                 </a>
@@ -126,19 +122,20 @@
             @endif
 
             <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-6">
-                @if ($showBooking)
-                    <a href="{{ $link }}" target="_blank" rel="noopener" class="btn btn-primary">
+                @if ($profile['superdoc_url'])
+                    <a href="{{ $profile['superdoc_url'] }}" target="_blank" rel="noopener" class="btn btn-primary">
                         <i class="fas fa-calendar-check"></i> Запази час онлайн
                     </a>
                 @endif
-                <a href="tel:{{ $phone }}" class="btn btn-ghost">
-                    <i class="fas fa-phone text-brand-500"></i> Обади се
+                <a href="tel:{{ $profile['phone'] }}" class="btn {{ $profile['superdoc_url'] ? 'btn-ghost' : 'btn-primary' }}">
+                    <i class="fas fa-phone {{ $profile['superdoc_url'] ? 'text-brand-500' : '' }}"></i> {{ $profile['phone_display'] }}
+                </a>
+                <a href="{{ route('contact', ['lekar' => $doctor]) }}#zapitvane" class="btn btn-ghost">
+                    <i class="fas fa-envelope text-brand-500"></i> Изпрати запитване
                 </a>
             </div>
         </div>
     </div>
 
-    @if ($superdoc)
-        <x-superdoc-reviews :doctor="$superdoc" class="border-t border-ink-100 p-7 lg:p-10" />
-    @endif
+    <x-superdoc-reviews :doctor="$doctor" class="border-t border-ink-100 p-7 lg:p-10" />
 </article>

@@ -26,10 +26,10 @@
         {{-- Cover: the image (or the video) keeps its own proportions, over a blurred copy of itself --}}
         <div class="mx-auto mt-8 max-w-4xl px-4 sm:px-6 lg:px-8">
             @if ($post->video || $post->image)
-                <div class="relative overflow-hidden rounded-4xl bg-ink-950 shadow-soft">
+                <div class="relative overflow-hidden rounded-4xl shadow-soft {{ $post->video ? 'bg-ink-950' : 'bg-ink-100' }}">
                     @if ($post->image)
                         <img src="{{ asset('storage/' . $post->image) }}" alt="" aria-hidden="true" onerror="this.remove()"
-                            class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+                            class="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl {{ $post->video ? 'opacity-40' : 'opacity-60 saturate-150' }}">
                     @endif
 
                     @if ($post->video)
@@ -69,6 +69,21 @@
                     </span>
                 </a>
             @endif
+
+            {{-- Booking prompt: readers become patients --}}
+            <div data-article-booking
+                class="mt-10 rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-glow sm:p-8">
+                <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="font-display text-xl font-extrabold sm:text-2xl">Имате въпрос към нашите лекари?</p>
+                        <p class="mt-1.5 text-white/90">Запишете час при кардиолог или ортопед в Пловдив и Асеновград.</p>
+                    </div>
+                    <a href="{{ route('contact') }}" data-booking
+                        class="btn shrink-0 bg-white text-brand-700 hover:-translate-y-0.5 hover:shadow-lg">
+                        <i class="fas fa-calendar-check"></i> Запази час
+                    </a>
+                </div>
+            </div>
 
             {{-- Share + back --}}
             <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-ink-100 pt-6 sm:flex-row sm:items-center">

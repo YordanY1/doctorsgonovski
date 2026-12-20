@@ -18,9 +18,7 @@
     {{-- ==================================================== PROFILES --}}
     <section class="bg-ink-50 py-14 lg:py-20">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <x-doctor-profile name="Д-р Иванка Кулевска-Гоновска" title="Кардиолог" img="doctors/gonovskaa.jpg"
-                accent="heart-pulse" phone="+359899152547" whatsapp="+359899152547"
-                link="https://superdoc.bg/lekar/d-r-ivanka-kulevska-gonovska-9946" superdoc="kulevska-gonovska"
+            <x-doctor-profile doctor="kulevska-gonovska" title="Кардиолог" accent="heart-pulse"
                 education="Завършва Медицински университет София в 2011 г. Своята специалност Кардиология придобива през 2016 г. Успешно завършва магистратура по Социална медицина и здравен мениджмънт."
                 :qualifications="[
                     'Член на Български лекарски съюз и Дружество на кардиолозите в България',
@@ -29,9 +27,7 @@
                 ]" :biographyPoints="[]"
                 biographyText="След своето дипломиране 2012 г. д-р Кулевска-Гоновска работи в УМБАЛ Царица Йоанна - ИСУЛ София, МЦ Димед и ДКЦ 6 Пловдив. Към момента приема пациенти в собствен кабинет в Пловдив и Асеновград и е част от екипа специалисти на ДКЦ Пълмед Пловдив. Владее английски и немски език." />
 
-            <x-doctor-profile name="Д-р Кристиян Гоновски" title="Ортопед" img="doctors/gonovski.jpg"
-                accent="bone" phone="+359899152547" whatsapp="+359899152547"
-                link="https://superdoc.bg/lekar/d-r-kristian-gonovski-9873" superdoc="gonovski"
+            <x-doctor-profile doctor="gonovski" title="Ортопед" accent="bone"
                 education="Завършва Медицински университет Пловдив през 2009 г. Своята специалност Ортопедия и травматология придобива през 2015 г. През 2014 г. придобива ОКС магистър по Обществено здраве и здравен мениджмънт – професионална квалификация „Здравен мениджър”."
                 :qualifications="[
                     'Курс по Артроскопия и Ендопротезиране на стави',
@@ -56,12 +52,7 @@
                     <a href="{{ route('contact') }}" data-booking class="btn bg-white text-brand-700 hover:-translate-y-0.5">
                         <i class="fas fa-calendar-check"></i> Запази час
                     </a>
-                    <a href="tel:+359897707804" class="btn btn-outline-light">
-                        <i class="fas fa-phone"></i> +359 897 70 7804
-                    </a>
-                    <a href="tel:+359899152547" class="btn btn-outline-light">
-                        <i class="fas fa-phone"></i> +359 899 15 2547
-                    </a>
+                    <x-doctor-phones />
                 </div>
             </div>
         </div>

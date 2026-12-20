@@ -83,9 +83,9 @@
 
     <x-footer />
 
-    {{-- Floating quick actions (mobile) --}}
+    {{-- Floating quick action (mobile): opens the booking window with both doctors' phones --}}
     <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-3 lg:hidden">
-        <a href="tel:+359897707804" aria-label="Обади се"
+        <a href="{{ route('contact') }}" data-booking aria-label="Обади се или запази час"
             class="grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-white shadow-glow animate-heartbeat">
             <i class="fas fa-phone text-lg"></i>
         </a>

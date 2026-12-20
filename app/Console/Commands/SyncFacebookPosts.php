@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Mail\FacebookSyncFailedMail;
 use App\Models\Post;
+use App\Support\FacebookPostTitle;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -46,8 +47,6 @@ class SyncFacebookPosts extends Command
     private const RECENT_LIMIT = 25;
 
     private const HISTORY_PAGE_SIZE = 100;
-
-    private const TITLE_MAX_LENGTH = 140;
 
     private const POST_FIELDS = 'id,message,created_time,permalink_url,full_picture,'
         .'attachments{media_type,type,unshimmed_url,target{id},media{source},subattachments{media_type,type,target{id}}}';
@@ -175,7 +174,7 @@ class SyncFacebookPosts extends Command
         }
 
         $isGreeting = $this->isHolidayGreeting($message);
-        $title = $this->titleFrom($message, $postedAt, $isGreeting);
+        $title = FacebookPostTitle::fromMessage($message, $postedAt, $isGreeting);
 
         if (($articleSlug = $this->matchingSiteArticle($facebookPost, $message, $title)) !== null) {
             $this->stats['on_site']++;
@@ -300,78 +299,6 @@ class SyncFacebookPosts extends Command
         }
 
         return $shingles;
-    }
-
-    /**
-     * Facebook posts have no title, so the first meaningful line becomes one:
-     * emojis, hashtags and salutations ("Здравейте!") are dropped, a too short
-     * heading ("НОВИНИ!") is joined with the next line, and long lines are cut
-     * at the first sentence end (or at a word boundary).
-     */
-    private function titleFrom(string $message, Carbon $postedAt, bool $isGreeting = false): string
-    {
-        $lines = Str::of($message)
-            ->explode("\n")
-            ->map(fn (string $line): string => $this->withoutSalutation($this->withoutDecorations($line)))
-            ->filter(fn (string $line): bool => mb_strlen($line) >= 3)
-            ->values();
-
-        if ($lines->isEmpty()) {
-            return 'Новина от '.$postedAt->format('d.m.Y');
-        }
-
-        $firstLine = $lines[0];
-
-        if (! $isGreeting && mb_strlen($firstLine) < 20 && $lines->has(1)) {
-            $firstLine .= (preg_match('/[.!?:]$/u', $firstLine) ? ' ' : ': ').$lines[1];
-        }
-
-        if (mb_strlen($firstLine) > self::TITLE_MAX_LENGTH) {
-            $firstLine = preg_match('/^(.{30,'.self::TITLE_MAX_LENGTH.'}?[.!?…])(?:\s|$)/u', $firstLine, $sentence)
-                ? $sentence[1]
-                : Str::limit($firstLine, self::TITLE_MAX_LENGTH - 10, '…', preserveWords: true);
-        }
-
-        return (string) preg_replace('/[\s.,:;\-–—]+$/u', '', $firstLine);
-    }
-
-    /**
-     * "Скъпи приятели, пациенти и колеги," on its own line is dropped; in a longer
-     * line only the greeting up to the first "!" ("Здравейте, приятели и
-     * последователи! Днес…") or the bare "Здравейте," is removed.
-     */
-    private function withoutSalutation(string $line): string
-    {
-        $salutation = '(?:здравейте|здравей|скъпи|драги|уважаеми)';
-
-        if (preg_match('/^'.$salutation.'(?![\p{L}])/iu', $line) !== 1) {
-            return $line;
-        }
-
-        if (mb_strlen($line) <= 45 && ! str_ends_with($line, '?')) {
-            return '';
-        }
-
-        $line = (string) preg_replace('/^'.$salutation.'[^!.?]{0,40}!\s*/iu', '', $line, 1, $removed);
-
-        if ($removed === 0) {
-            $line = (string) preg_replace('/^'.$salutation.'\s*,\s*/iu', '', $line);
-        }
-
-        return Str::ucfirst(trim($line));
-    }
-
-    /**
-     * Multibyte-safe on purpose: PHP's trim() works on bytes and would cut
-     * Cyrillic letters that share a trailing byte with "–" or "•".
-     */
-    private function withoutDecorations(string $line): string
-    {
-        $line = preg_replace('/#[\p{L}\p{N}_]+/u', '', $line);
-        $line = preg_replace('/[\p{So}\p{Sk}\p{Cs}\p{Co}\x{FE0F}\x{200D}\x{20E3}]/u', '', (string) $line);
-        $line = preg_replace('/^[\s\-–—•*|]+|[\s\-–—•*|]+$/u', '', (string) $line);
-
-        return Str::squish((string) $line);
     }
 
     private function uniqueSlug(string $title): string

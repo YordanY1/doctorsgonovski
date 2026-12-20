@@ -32,7 +32,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-AAOGdkWF.css",
+    "file": "assets/app-CaBmbbsE.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -53,12 +53,9 @@
     "src": "resources/fonts/sofia-sans-latin.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-BcRksioV.js",
+    "file": "assets/app-BGG5R1G8.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true,
-    "css": [
-      "assets/app-DxHKOkZ5.css"
-    ]
+    "isEntry": true
   }
 }

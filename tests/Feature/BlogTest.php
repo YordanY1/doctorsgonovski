@@ -194,6 +194,33 @@ class BlogTest extends TestCase
             ->assertDontSee('max-h-[80vh]', false);
     }
 
+    public function test_every_article_ends_with_a_booking_prompt(): void
+    {
+        $post = PostFactory::new()->create();
+
+        $html = (string) $this->get(route('blog.show', $post->slug))->assertOk()->getContent();
+        $prompt = substr($html, (int) strpos($html, 'data-article-booking'));
+
+        $this->assertStringContainsString('Имате въпрос към нашите лекари?', $prompt);
+        $this->assertMatchesRegularExpression('#<a href="'.preg_quote(route('contact'), '#').'" data-booking#', $prompt);
+    }
+
+    public function test_covers_sit_on_a_light_backdrop_and_videos_on_a_dark_one(): void
+    {
+        $article = PostFactory::new()->create(['image' => 'blogs/article.jpg']);
+        $reel = PostFactory::new()->withVideo()->create(['image' => 'blogs/reel.jpg']);
+
+        $this->get(route('blog'))->assertOk()
+            ->assertSee('<div class="absolute inset-0 bg-ink-100">', false)
+            ->assertDontSee('bg-ink-950">', false);
+
+        $this->get(route('blog.show', $article->slug))->assertOk()
+            ->assertSee('rounded-4xl shadow-soft bg-ink-100', false);
+
+        $this->get(route('blog.show', $reel->slug))->assertOk()
+            ->assertSee('rounded-4xl shadow-soft bg-ink-950', false);
+    }
+
     public function test_blog_cards_show_the_whole_cover_and_mark_videos(): void
     {
         $reel = PostFactory::new()->withVideo()->create(['created_at' => now()->subDay()]);
