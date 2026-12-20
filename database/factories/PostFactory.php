@@ -68,6 +68,14 @@ class PostFactory extends Factory
         ]);
     }
 
+    public function withVideo(string $video = 'blogs/facebook-reel.mp4', ?string $poster = 'blogs/facebook-reel.jpg'): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'video' => $video,
+            'image' => $poster,
+        ]);
+    }
+
     public function fromFacebook(?string $facebookPostId = null): static
     {
         $facebookPostId ??= fake()->unique()->numerify('1000########_2000########');

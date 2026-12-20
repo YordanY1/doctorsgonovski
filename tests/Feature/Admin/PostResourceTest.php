@@ -318,6 +318,19 @@ class PostResourceTest extends TestCase
             ->assertDontSee('Импортирана автоматично от Facebook страницата.');
     }
 
+    public function test_edit_form_shows_the_video_of_a_reel(): void
+    {
+        $reel = PostFactory::new()->fromFacebook()->withVideo('blogs/facebook-1.mp4')->create();
+        $article = PostFactory::new()->create();
+
+        Livewire::test(EditPost::class, ['record' => $reel->getRouteKey()])
+            ->assertSee('Показва се в статията вместо снимката')
+            ->assertSee(asset('storage/blogs/facebook-1.mp4'));
+
+        Livewire::test(EditPost::class, ['record' => $article->getRouteKey()])
+            ->assertDontSee('Показва се в статията вместо снимката');
+    }
+
     public function test_bulk_actions_publish_and_hide_posts(): void
     {
         $drafts = PostFactory::new()->draft()->count(2)->create();

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use Throwable;
 
@@ -23,10 +24,13 @@ use Throwable;
  *
  * The scheduler runs it every 15 minutes (latest posts only). The one-time
  * backfill of the whole history is `facebook:sync-posts --all --draft`.
- * Posts already imported are never touched again, so edits made in the admin
- * are not overwritten. Posts that repeat an article already on the site
- * (linked to it, quote its title, or share its text) are skipped as well,
- * and holiday greetings are saved as drafts instead of being published.
+ * Posts already imported are never overwritten, so edits made in the admin
+ * stay; the only exception is a missing video (reels imported before videos
+ * were supported), which is downloaded on the next run. Posts that repeat an
+ * article already on the site (linked to it, quote its title, or share its
+ * text) are skipped as well, and holiday greetings are saved as drafts
+ * instead of being published. Reels and other uploaded videos are saved
+ * next to the cover and played in the article.
  */
 class SyncFacebookPosts extends Command
 {
@@ -46,7 +50,7 @@ class SyncFacebookPosts extends Command
     private const TITLE_MAX_LENGTH = 140;
 
     private const POST_FIELDS = 'id,message,created_time,permalink_url,full_picture,'
-        .'attachments{media_type,type,unshimmed_url,target{id},subattachments{media_type,type,target{id}}}';
+        .'attachments{media_type,type,unshimmed_url,target{id},media{source},subattachments{media_type,type,target{id}}}';
 
     /**
      * Share of the post's word triples that must appear in an existing article for
@@ -57,21 +61,21 @@ class SyncFacebookPosts extends Command
     private const DUPLICATE_TEXT_THRESHOLD = 0.25;
 
     /**
-     * Matched against the normalised opening of a post. "празник" deliberately
-     * does not match "празници" ("След празниците – грижа за сърцето" is an article).
-     */
-    /**
      * Greetings open with the wish itself; checking only the opening keeps posts
      * such as the clinic opening ("…водосвет… празник" further down) as articles.
      */
     private const GREETING_WINDOW = 120;
 
+    /**
+     * Matched against the normalised opening of a post. "празник" deliberately
+     * does not match "празници" ("След празниците – грижа за сърцето" is an article).
+     */
     private const GREETING_PATTERN = '/(?:^| )(?:честит|христос воскресе|весела коледа|весели празници|нова година|новата година|празник)/u';
 
     /**
-     * @var array{new: int, on_site: int, existing: int, skipped: int, greetings: int}
+     * @var array{new: int, on_site: int, existing: int, skipped: int, greetings: int, videos: int}
      */
-    private array $stats = ['new' => 0, 'on_site' => 0, 'existing' => 0, 'skipped' => 0, 'greetings' => 0];
+    private array $stats = ['new' => 0, 'on_site' => 0, 'existing' => 0, 'skipped' => 0, 'greetings' => 0, 'videos' => 0];
 
     /**
      * Hand-written articles, normalised once per run for duplicate detection.
@@ -82,7 +86,7 @@ class SyncFacebookPosts extends Command
 
     public function handle(): int
     {
-        $this->stats = ['new' => 0, 'on_site' => 0, 'existing' => 0, 'skipped' => 0, 'greetings' => 0];
+        $this->stats = ['new' => 0, 'on_site' => 0, 'existing' => 0, 'skipped' => 0, 'greetings' => 0, 'videos' => 0];
         $this->siteArticles = null;
 
         if (blank(config('services.facebook.page_id')) || blank(config('services.facebook.page_token'))) {
@@ -112,6 +116,10 @@ class SyncFacebookPosts extends Command
 
         if ($this->stats['greetings'] > 0 && ! $this->option('draft')) {
             $this->info("От новите {$this->stats['greetings']} са празнични поздрави и се записват като чернови.");
+        }
+
+        if ($this->stats['videos'] > 0) {
+            $this->info("Добавени видеа към вече импортирани статии: {$this->stats['videos']}.");
         }
 
         return self::SUCCESS;
@@ -147,8 +155,11 @@ class SyncFacebookPosts extends Command
         $facebookPostId = (string) ($facebookPost['id'] ?? '');
         $message = trim((string) ($facebookPost['message'] ?? ''));
 
-        if ($facebookPostId !== '' && Post::query()->where('facebook_post_id', $facebookPostId)->exists()) {
+        $importedPost = $facebookPostId !== '' ? Post::query()->where('facebook_post_id', $facebookPostId)->first() : null;
+
+        if ($importedPost !== null) {
             $this->stats['existing']++;
+            $this->attachMissingVideo($importedPost, $facebookPost);
 
             return;
         }
@@ -189,6 +200,7 @@ class SyncFacebookPosts extends Command
             'external_url' => $this->permalinkFor($facebookPost),
             'facebook_post_id' => $facebookPostId,
             'image' => $this->storeImage($facebookPost),
+            'video' => $this->storeVideo($facebookPost),
             'published_at' => $postedAt->toDateTimeString(),
             'is_draft' => $this->option('draft') || $isGreeting,
             'created_at' => $postedAt,
@@ -430,11 +442,94 @@ class SyncFacebookPosts extends Command
             return null;
         }
 
-        $path = 'blogs/facebook-'.preg_replace('/[^0-9A-Za-z_]/', '', (string) $facebookPost['id']).'.'.$extension;
+        $path = $this->mediaPath($facebookPost, $extension);
 
         Storage::disk('public')->put($path, $response->body());
 
         return $path;
+    }
+
+    /**
+     * Reels and other videos uploaded to the Page are downloaded as well (their
+     * CDN links expire like the images do) and streamed straight to disk. Shared
+     * links (YouTube…) and videos over FACEBOOK_MAX_VIDEO_MB are left out: the
+     * article then keeps its cover and the link to the original post. A failed
+     * download never blocks the import.
+     *
+     * @param  array<string, mixed>  $facebookPost
+     */
+    private function storeVideo(array $facebookPost): ?string
+    {
+        $attachment = $facebookPost['attachments']['data'][0] ?? [];
+        $videoUrl = $attachment['media']['source'] ?? null;
+
+        if (($attachment['media_type'] ?? null) !== 'video' || blank($videoUrl)) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        $path = $this->mediaPath($facebookPost, 'mp4');
+        $partialPath = $path.'.part';
+        $maxBytes = (int) config('services.facebook.max_video_mb') * 1024 * 1024;
+
+        try {
+            $disk->makeDirectory(dirname($path));
+
+            $response = Http::timeout(300)
+                ->withOptions(['on_headers' => function (ResponseInterface $response) use ($maxBytes): void {
+                    if ((int) $response->getHeaderLine('Content-Length') > $maxBytes) {
+                        throw new RuntimeException('The video is larger than FACEBOOK_MAX_VIDEO_MB.');
+                    }
+                }])
+                ->sink($disk->path($partialPath))
+                ->get($videoUrl);
+
+            $isMp4 = Str::lower(trim(Str::before((string) $response->header('Content-Type'), ';'))) === 'video/mp4';
+
+            if (! $response->successful() || ! $isMp4 || $disk->size($partialPath) === 0 || $disk->size($partialPath) > $maxBytes) {
+                return null;
+            }
+
+            $disk->delete($path);
+            $disk->move($partialPath, $path);
+
+            return $path;
+        } catch (Throwable) {
+            return null;
+        } finally {
+            $disk->delete($partialPath);
+        }
+    }
+
+    /**
+     * Imported posts are never overwritten, but one that was imported before
+     * videos were supported gets its video on the next run.
+     *
+     * @param  array<string, mixed>  $facebookPost
+     */
+    private function attachMissingVideo(Post $importedPost, array $facebookPost): void
+    {
+        if (filled($importedPost->video) || $this->option('dry-run')) {
+            return;
+        }
+
+        $video = $this->storeVideo($facebookPost);
+
+        if ($video === null) {
+            return;
+        }
+
+        $importedPost->update(['video' => $video]);
+        $this->stats['videos']++;
+        $this->line("  ▶ {$importedPost->title}  (добавено видео)");
+    }
+
+    /**
+     * @param  array<string, mixed>  $facebookPost
+     */
+    private function mediaPath(array $facebookPost, string $extension): string
+    {
+        return 'blogs/facebook-'.preg_replace('/[^0-9A-Za-z_]/', '', (string) $facebookPost['id']).'.'.$extension;
     }
 
     /**

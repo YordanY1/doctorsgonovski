@@ -5,6 +5,8 @@ namespace Tests\Feature\Admin;
 use App\Filament\Pages\SitemapGenerator;
 use App\Models\Post;
 use Database\Factories\PostFactory;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -14,8 +16,9 @@ use Tests\Concerns\InteractsWithAdminPanel;
 use Tests\TestCase;
 
 /**
- * public/sitemap.xml is committed, so every test that can trigger generation first points
- * public_path() at a throw-away directory and finally asserts the committed file is untouched.
+ * public/sitemap.xml is the live sitemap of a working copy (regenerated nightly, not tracked by git),
+ * so every test that can trigger generation first points public_path() at a throw-away directory
+ * and finally asserts the real file is untouched.
  */
 class SitemapGeneratorTest extends TestCase
 {
@@ -108,6 +111,18 @@ class SitemapGeneratorTest extends TestCase
             route('blog.show', $post->slug),
             $this->sitemapLocations($sandbox.DIRECTORY_SEPARATOR.'sitemap.xml'),
         );
+        $this->assertCommittedSitemapIsUntouched();
+    }
+
+    public function test_the_sitemap_is_regenerated_every_night(): void
+    {
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn (Event $event): bool => str_contains((string) $event->command, 'sitemap:generate'));
+
+        $this->assertNotNull($event);
+        $this->assertSame('0 3 * * *', $event->expression);
+        $this->assertSame('Europe/Sofia', $event->timezone);
+
         $this->assertCommittedSitemapIsUntouched();
     }
 

@@ -194,6 +194,81 @@ class SyncFacebookPostsTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === 'https://scontent.example/full-picture.jpg');
     }
 
+    public function test_a_reel_is_imported_with_its_video_and_its_cover_as_the_poster(): void
+    {
+        $this->fakeFacebook([[
+            $this->reelPost('1', "Нашата 2026 🧡\n\n".self::FILLER, 'https://video.example/reel.mp4'),
+        ]], extraStubs: [
+            'video.example/*' => Http::response('fake-mp4-bytes', 200, ['Content-Type' => 'video/mp4']),
+        ]);
+
+        $this->artisan('facebook:sync-posts')->expectsOutputToContain('Нови статии: 1')->assertSuccessful();
+
+        $post = Post::query()->sole();
+
+        $this->assertSame('blogs/facebook-'.self::PAGE_ID.'_1.mp4', $post->video);
+        $this->assertSame('blogs/facebook-'.self::PAGE_ID.'_1.jpg', $post->image);
+        $this->assertSame('fake-mp4-bytes', Storage::disk('public')->get($post->video));
+        Storage::disk('public')->assertMissing($post->video.'.part');
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/'.self::PAGE_ID.'/posts')
+            && str_contains($request['fields'], 'media{source}'));
+    }
+
+    public function test_a_reel_imported_before_videos_were_supported_gets_its_video_once(): void
+    {
+        $imported = PostFactory::new()->fromFacebook(self::PAGE_ID.'_1')->create([
+            'title' => 'Заглавие, редактирано в админа',
+            'image' => 'blogs/facebook-'.self::PAGE_ID.'_1.jpg',
+        ]);
+
+        $this->fakeFacebook([[
+            $this->reelPost('1', "Нашата 2026 🧡\n\n".self::FILLER, 'https://video.example/reel.mp4'),
+        ]], runs: 3, extraStubs: [
+            'video.example/*' => Http::response('fake-mp4-bytes', 200, ['Content-Type' => 'video/mp4']),
+        ]);
+
+        $this->artisan('facebook:sync-posts', ['--dry-run' => true])->assertSuccessful();
+        $this->assertNull($imported->refresh()->video);
+
+        $this->artisan('facebook:sync-posts')
+            ->expectsOutputToContain('Нови статии: 0, вече са на сайта: 0, вече импортирани: 1')
+            ->expectsOutputToContain('Добавени видеа към вече импортирани статии: 1.')
+            ->assertSuccessful();
+
+        $this->artisan('facebook:sync-posts')
+            ->doesntExpectOutputToContain('Добавени видеа')
+            ->assertSuccessful();
+
+        $imported->refresh();
+        $this->assertSame('blogs/facebook-'.self::PAGE_ID.'_1.mp4', $imported->video);
+        $this->assertSame('Заглавие, редактирано в админа', $imported->title);
+        Http::assertSentCount(4);
+    }
+
+    public function test_shared_and_oversized_videos_are_left_out_without_blocking_the_import(): void
+    {
+        config(['services.facebook.max_video_mb' => 1]);
+
+        $this->fakeFacebook([[
+            $this->reelPost('1', "Видео от YouTube\n\n".self::FILLER, 'https://www.youtube.com/embed/abc'),
+            $this->reelPost('2', "Твърде дълго видео\n\n".self::FILLER, 'https://video.example/huge.mp4'),
+            $this->reelPost('3', "Видео, което липсва\n\n".self::FILLER, 'https://video.example/gone.mp4'),
+        ]], extraStubs: [
+            'www.youtube.com/*' => Http::response('<html>player</html>', 200, ['Content-Type' => 'text/html']),
+            'video.example/huge.mp4' => Http::response(str_repeat('x', 1024 * 1024 + 1), 200, ['Content-Type' => 'video/mp4']),
+            'video.example/gone.mp4' => Http::response('', 404),
+        ]);
+
+        $this->artisan('facebook:sync-posts')->expectsOutputToContain('Нови статии: 3')->assertSuccessful();
+
+        $this->assertSame([null, null, null], Post::query()->orderBy('facebook_post_id')->pluck('video')->all());
+        $this->assertSame(3, Post::query()->whereNotNull('image')->count());
+        $this->assertSame([], array_values(array_filter(
+            Storage::disk('public')->allFiles(),
+            fn (string $file): bool => ! str_ends_with($file, '.jpg'),
+        )));
+    }
+
     public function test_draft_option_keeps_imported_posts_off_the_site_until_published(): void
     {
         $this->fakeFacebook([[$this->facebookPost('1', "Нов апарат за ехокардиография\n\n".self::FILLER)]]);
@@ -459,6 +534,24 @@ class SyncFacebookPostsTest extends TestCase
             'permalink_url' => 'https://www.facebook.com/'.self::PAGE_ID.'/posts/'.$id,
             'full_picture' => 'https://scontent.example/full-picture.jpg',
         ], $overrides);
+    }
+
+    /**
+     * A reel as the Graph API returns it: a video attachment whose media.source is the MP4.
+     *
+     * @return array<string, mixed>
+     */
+    private function reelPost(string $id, string $message, string $videoUrl): array
+    {
+        return $this->facebookPost($id, $message, [
+            'permalink_url' => 'https://www.facebook.com/reel/'.$id.'/',
+            'attachments' => ['data' => [[
+                'media_type' => 'video',
+                'type' => 'video_inline',
+                'target' => ['id' => 'reel-'.$id],
+                'media' => ['source' => $videoUrl],
+            ]]],
+        ]);
     }
 
     /**

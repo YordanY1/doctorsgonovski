@@ -28,3 +28,6 @@ yarn-error.log
 # Compiled front-end assets ARE committed so the site deploys without a build
 # step on the server. Run `npm run build` before pushing.
 !/public/build
+
+# Regenerated on the server every night (sitemap:generate), so it must not be tracked
+/public/sitemap.xml
