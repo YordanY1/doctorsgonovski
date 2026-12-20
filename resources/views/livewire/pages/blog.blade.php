@@ -19,10 +19,7 @@
                 <a href="/blog/{{ $featured->slug }}" wire:navigate
                     class="group mt-12 grid overflow-hidden rounded-4xl border border-ink-100 bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-glow lg:grid-cols-2">
                     <div class="relative min-h-[260px] overflow-hidden bg-gradient-to-br from-brand-500 to-brand-700 lg:min-h-[420px]">
-                        <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center text-6xl text-white/30"></i>
-                        <img src="{{ asset('storage/' . $featured->image) }}" alt="{{ $featured->title }}"
-                            onerror="this.remove()"
-                            class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                        <x-post-cover :post="$featured" icon-size="text-6xl" loading="eager" />
                     </div>
                     <div class="flex flex-col justify-center p-8 lg:p-12">
                         <div class="flex items-center gap-3 text-sm">
@@ -50,10 +47,7 @@
                                 class="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-glow">
                                 <a href="/blog/{{ $post->slug }}" wire:navigate
                                     class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-brand-500 to-brand-700">
-                                    <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center text-4xl text-white/30"></i>
-                                    <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
-                                        onerror="this.remove()"
-                                        class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                    <x-post-cover :post="$post" />
                                     <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm">
                                         {{ $post->excerpt }}
                                     </span>

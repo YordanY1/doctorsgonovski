@@ -12,3 +12,8 @@ Schedule::command('facebook:sync-posts')
     ->everyFifteenMinutes()
     ->withoutOverlapping()
     ->when(fn (): bool => filled(config('services.facebook.page_id')) && filled(config('services.facebook.page_token')));
+
+Schedule::command('sitemap:generate')
+    ->dailyAt('03:00')
+    ->timezone('Europe/Sofia')
+    ->withoutOverlapping();

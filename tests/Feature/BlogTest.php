@@ -163,4 +163,47 @@ class BlogTest extends TestCase
         $this->assertMatchesRegularExpression('#<meta name="description"\s+content="(Профилактиката[^"]{100,}\.\.\.)">#u', $html);
         $this->assertTrue(mb_check_encoding($html, 'UTF-8'));
     }
+
+    public function test_a_post_with_a_video_plays_it_in_the_article_with_the_cover_as_poster(): void
+    {
+        $post = PostFactory::new()->withVideo('blogs/facebook-1.mp4', 'blogs/facebook-1.jpg')->create();
+
+        $this->get(route('blog.show', $post->slug))
+            ->assertOk()
+            ->assertSee('<video src="'.asset('storage/blogs/facebook-1.mp4').'"', false)
+            ->assertSee('poster="'.asset('storage/blogs/facebook-1.jpg').'"', false)
+            ->assertSee('controls playsinline preload="metadata"', false);
+    }
+
+    public function test_the_article_cover_keeps_its_own_proportions(): void
+    {
+        $withImage = PostFactory::new()->create(['image' => 'blogs/portrait.jpg']);
+        $withoutImage = PostFactory::new()->create(['image' => null]);
+
+        $this->get(route('blog.show', $withImage->slug))
+            ->assertOk()
+            ->assertDontSee('<video', false)
+            ->assertSee('alt="'.e($withImage->title).'"', false)
+            ->assertSee('class="relative mx-auto block max-h-[80vh] w-auto max-w-full"', false);
+
+        $this->get(route('blog.show', $withoutImage->slug))
+            ->assertOk()
+            ->assertDontSee('storage/"', false)
+            ->assertDontSee('max-h-[80vh]', false);
+    }
+
+    public function test_blog_cards_show_the_whole_cover_and_mark_videos(): void
+    {
+        $reel = PostFactory::new()->withVideo()->create(['created_at' => now()->subDay()]);
+        $article = PostFactory::new()->create(['image' => 'blogs/article.jpg', 'created_at' => now()->subDays(2)]);
+        PostFactory::new()->create(['created_at' => now()]);
+
+        $html = (string) $this->get(route('blog'))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('object-cover transition', $html);
+        $this->assertSame(2, substr_count($html, 'class="absolute inset-0 h-full w-full object-contain"'));
+        $this->assertSame(1, substr_count($html, 'fa-play'));
+        $this->assertStringContainsString('alt="'.e($reel->title).'"', $html);
+        $this->assertStringContainsString('alt="'.e($article->title).'"', $html);
+    }
 }

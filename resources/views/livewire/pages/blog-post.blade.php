@@ -23,13 +23,32 @@
             </h1>
         </div>
 
-        {{-- Cover --}}
+        {{-- Cover: the image (or the video) keeps its own proportions, over a blurred copy of itself --}}
         <div class="mx-auto mt-8 max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div class="relative aspect-[16/9] overflow-hidden rounded-4xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-soft">
-                <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center text-6xl text-white/30"></i>
-                <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" onerror="this.remove()"
-                    class="absolute inset-0 h-full w-full object-cover">
-            </div>
+            @if ($post->video || $post->image)
+                <div class="relative overflow-hidden rounded-4xl bg-ink-950 shadow-soft">
+                    @if ($post->image)
+                        <img src="{{ asset('storage/' . $post->image) }}" alt="" aria-hidden="true" onerror="this.remove()"
+                            class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+                    @endif
+
+                    @if ($post->video)
+                        <video src="{{ asset('storage/' . $post->video) }}"
+                            @if ($post->image) poster="{{ asset('storage/' . $post->image) }}" @endif
+                            controls playsinline preload="metadata" aria-label="{{ $post->title }}"
+                            class="relative mx-auto block max-h-[80vh] w-auto max-w-full">
+                        </video>
+                    @else
+                        <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
+                            onerror="this.parentElement.remove()"
+                            class="relative mx-auto block max-h-[80vh] w-auto max-w-full">
+                    @endif
+                </div>
+            @else
+                <div class="relative aspect-[16/9] overflow-hidden rounded-4xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-soft">
+                    <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center text-6xl text-white/30"></i>
+                </div>
+            @endif
         </div>
 
         {{-- Body --}}
@@ -84,9 +103,7 @@
                         <a href="/blog/{{ $r->slug }}" wire:navigate wire:key="rel-{{ $r->id }}"
                             class="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition hover:-translate-y-1">
                             <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-brand-500 to-brand-700">
-                                <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center text-3xl text-white/30"></i>
-                                <img src="{{ asset('storage/' . $r->image) }}" alt="{{ $r->title }}" onerror="this.remove()"
-                                    class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                <x-post-cover :post="$r" icon-size="text-3xl" />
                             </div>
                             <div class="flex flex-1 flex-col p-5">
                                 <span class="text-xs text-ink-400">{{ $r->created_at?->translatedFormat('d F Y') }}</span>

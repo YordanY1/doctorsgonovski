@@ -61,6 +61,7 @@ return [
         'min_length' => (int) env('FACEBOOK_MIN_LENGTH', 200),  // shorter posts (e.g. "closed on 24.12") are skipped
         'category' => env('FACEBOOK_POST_CATEGORY', 'Новини'),
         'alert_email' => env('FACEBOOK_ALERT_EMAIL'),           // who gets an e-mail when the sync breaks
+        'max_video_mb' => (int) env('FACEBOOK_MAX_VIDEO_MB', 100),   // bigger videos keep only their cover and the link to Facebook
     ],
 
 ];

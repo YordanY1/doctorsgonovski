@@ -20,6 +20,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class PostResource extends Resource
@@ -147,6 +148,14 @@ class PostResource extends Resource
                                     ->downloadable()
                                     ->visibility('public')
                                     ->disk('public'),
+
+                                Placeholder::make('video_info')
+                                    ->label('Видео')
+                                    ->content(fn (?Post $record): HtmlString => new HtmlString(
+                                        'Показва се в статията вместо снимката, която служи за начален кадър. '
+                                        .'<a href="'.e(asset('storage/'.$record?->video)).'" target="_blank" rel="noopener" class="text-primary-600 underline">Отвори видеото</a>'
+                                    ))
+                                    ->visible(fn (?Post $record): bool => filled($record?->video)),
                             ]),
                     ])
                     ->columnSpan(['lg' => 1]),
