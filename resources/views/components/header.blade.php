@@ -53,7 +53,7 @@
                     class="xl:hidden inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-ink-700 hover:text-brand-600 transition">
                     <i class="fas fa-phone text-brand-500"></i> +359 897 70 7804
                 </a>
-                <a href="{{ route('contact') }}" wire:navigate data-track="book" class="btn btn-primary whitespace-nowrap text-sm">
+                <a href="{{ route('contact') }}" data-booking class="btn btn-primary whitespace-nowrap text-sm">
                     <i class="fas fa-calendar-check"></i>
                     Запази час
                 </a>
@@ -87,7 +87,7 @@
                 <a href="tel:+359899152547" class="btn btn-ghost text-sm">
                     <i class="fas fa-phone text-brand-500"></i> +359 899 15 2547
                 </a>
-                <a href="{{ route('contact') }}" wire:navigate @click="open = false" data-track="book" class="btn btn-primary text-sm col-span-2">
+                <a href="{{ route('contact') }}" @click="open = false" data-booking class="btn btn-primary text-sm col-span-2">
                     <i class="fas fa-calendar-check"></i> Запази час
                 </a>
             </div>

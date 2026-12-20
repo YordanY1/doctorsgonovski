@@ -102,9 +102,15 @@
 
         <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-ink-500 md:flex-row">
             <p>&copy; {{ date('Y') }} Doctors Gonovski. Всички права запазени.</p>
-            <a href="{{ route('terms-of-use') }}" wire:navigate class="hover:text-brand-400 transition">
-                Условия за ползване и поверителност
-            </a>
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                <a href="{{ route('terms-of-use') }}" wire:navigate class="hover:text-brand-400 transition">
+                    Условия за ползване и поверителност
+                </a>
+                <button type="button" x-data x-on:click="Livewire.dispatch('open-cookie-consent')"
+                    class="hover:text-brand-400 transition">
+                    Бисквитки
+                </button>
+            </div>
         </div>
     </div>
 </footer>

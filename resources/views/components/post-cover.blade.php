@@ -4,13 +4,13 @@
      often portrait or square) over a blurred copy of itself, like the gallery on /about. --}}
 <i class="fas fa-heart-pulse absolute inset-0 grid place-items-center {{ $iconSize }} text-white/30"></i>
 
-@if ($post->image)
+@if ($coverUrl = $post->coverUrl())
     <div class="absolute inset-0 bg-ink-950">
-        <img src="{{ asset('storage/' . $post->image) }}" alt="" aria-hidden="true" loading="{{ $loading }}" decoding="async"
+        <img src="{{ $coverUrl }}" alt="" aria-hidden="true" loading="{{ $loading }}" decoding="async"
             onerror="this.parentElement.remove()"
             class="h-full w-full scale-110 object-cover opacity-40 blur-2xl">
     </div>
-    <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" loading="{{ $loading }}" decoding="async"
+    <img src="{{ $coverUrl }}" alt="{{ $post->title }}" loading="{{ $loading }}" decoding="async"
         onerror="this.remove()"
         class="absolute inset-0 h-full w-full object-contain">
 @endif

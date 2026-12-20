@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Filament\Support\Assets\Asset;
 use Filament\Support\Facades\FilamentAsset;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -13,6 +14,8 @@ use Tests\TestCase;
  */
 class FrontendAssetsTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const VITE_ENTRYPOINTS = ['resources/css/app.css', 'resources/js/app.js'];
 
     public function test_vite_hot_file_is_not_committed(): void
@@ -103,6 +106,22 @@ class FrontendAssetsTest extends TestCase
     /**
      * @return array<string, array{file: string, src?: string, isEntry?: bool, css?: list<string>, assets?: list<string>}>
      */
+    public function test_fonts_are_self_hosted_and_preloaded(): void
+    {
+        $html = (string) $this->get('/')->assertOk()->getContent();
+        $manifest = json_decode((string) File::get(public_path('build/manifest.json')), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertStringNotContainsString('fonts.googleapis.com', $html);
+        $this->assertStringNotContainsString('fonts.gstatic.com', $html);
+
+        foreach (['inter-cyrillic', 'sofia-sans-cyrillic'] as $font) {
+            $file = $manifest["resources/fonts/{$font}.woff2"]['file'];
+
+            $this->assertFileExists(public_path('build/'.$file));
+            $this->assertStringContainsString('<link rel="preload" href="'.asset('build/'.$file).'" as="font" type="font/woff2" crossorigin>', $html);
+        }
+    }
+
     private function viteManifest(): array
     {
         $path = public_path('build/manifest.json');

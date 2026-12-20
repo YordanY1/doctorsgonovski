@@ -1,5 +1,5 @@
 <div class="bg-white">
-    @php $mins = max(1, (int) ceil(str_word_count(strip_tags($post->content)) / 180)); @endphp
+    @php $mins = $post->readingMinutes(); @endphp
 
     <article class="pt-10 pb-16 lg:pt-14">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

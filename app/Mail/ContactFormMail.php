@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\ContactMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -10,16 +11,20 @@ class ContactFormMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $data;
+    public function __construct(public ContactMessage $contactMessage) {}
 
-    public function __construct($data)
+    /**
+     * "Reply" in the mail client goes straight to the patient when they left an e-mail.
+     */
+    public function build(): static
     {
-        $this->data = $data;
-    }
+        $doctorName = $this->contactMessage->doctorName();
 
-    public function build()
-    {
-        return $this->subject('Ново съобщение от контактната форма')
+        if (filled($this->contactMessage->email)) {
+            $this->replyTo($this->contactMessage->email, $this->contactMessage->name);
+        }
+
+        return $this->subject('Запитване от сайта: '.$this->contactMessage->name.($doctorName ? " → {$doctorName}" : ''))
             ->view('emails.contact-form');
     }
 }

@@ -8,12 +8,10 @@
     {{-- Google tracking (renders only when IDs are configured in .env) --}}
     @include('partials.analytics')
 
-    {{-- Fonts: Sofia Sans (display, Cyrillic-native) + Inter (body) --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sofia+Sans:wght@500;600;700;800&display=swap"
-        rel="stylesheet">
+    {{-- Fonts: Sofia Sans (display, Cyrillic-native) + Inter (body), self-hosted in resources/fonts --}}
+    @foreach (['inter-cyrillic', 'sofia-sans-cyrillic'] as $font)
+        <link rel="preload" href="{{ Vite::asset("resources/fonts/{$font}.woff2") }}" as="font" type="font/woff2" crossorigin>
+    @endforeach
 
     {{-- Meta --}}
     <title>{{ $metaTitle ?? 'Doctors Gonovski – Специалисти по кардиология и ортопедия' }}</title>
@@ -32,11 +30,11 @@
     <link rel="shortcut icon" href="{{ asset('images/logo_heart-1.png') }}">
 
     {{-- Open Graph / Facebook --}}
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:title" content="{{ $metaTitle ?? 'Doctors Gonovski – Кардиология и Ортопедия' }}">
     <meta property="og:description"
         content="{{ $metaDescription ?? 'Посетете доказани специалисти – д-р Кристиян Гоновски и д-р Иванка Кулевска-Гоновска. Медицински кабинет с грижа към пациента.' }}">
-    <meta property="og:image" content="{{ asset('images/logo_heart-1.png') }}">
+    <meta property="og:image" content="{{ $ogImage ?? asset('images/logo_heart-1.png') }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="Doctors Gonovski">
     <meta name="twitter:card" content="summary_large_image">
@@ -61,6 +59,11 @@
         "areaServed": ["Пловдив", "Асеновград"]
     }
     </script>
+
+    {{-- Page-specific structured data (e.g. BlogPosting on articles) --}}
+    @isset($structuredData)
+        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @endisset
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -87,6 +90,8 @@
             <i class="fas fa-phone text-lg"></i>
         </a>
     </div>
+
+    <x-booking-modal />
 
     @livewire('cookie-consent')
 

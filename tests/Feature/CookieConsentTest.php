@@ -3,12 +3,15 @@
 namespace Tests\Feature;
 
 use App\Livewire\CookieConsent;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cookie;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class CookieConsentTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const CONSENT_COOKIE = 'cookie_consent_accepted';
 
     private const BANNER_TEXT = 'Използваме бисквитки';
@@ -68,6 +71,35 @@ class CookieConsentTest extends TestCase
             ->assertDontSee(self::BANNER_TEXT);
 
         $this->assertFalse(Cookie::hasQueued(self::CONSENT_COOKIE));
+    }
+
+    public function test_declining_is_remembered_so_the_banner_does_not_return(): void
+    {
+        Livewire::test(CookieConsent::class)->call('decline');
+
+        $this->assertTrue(Cookie::hasQueued('cookie_consent_declined'));
+        $this->assertEqualsWithDelta(now()->addDays(180)->getTimestamp(), Cookie::queued('cookie_consent_declined')->getExpiresTime(), 5);
+
+        $this->withCookie('cookie_consent_declined', '1')
+            ->get('/')
+            ->assertOk()
+            ->assertDontSee(self::BANNER_TEXT);
+    }
+
+    public function test_the_footer_link_reopens_the_banner_and_declining_then_revokes_consent(): void
+    {
+        $this->get('/')->assertSee("Livewire.dispatch('open-cookie-consent')", false);
+
+        Livewire::withCookie(self::CONSENT_COOKIE, '1')
+            ->test(CookieConsent::class)
+            ->assertSet('show', false)
+            ->dispatch('open-cookie-consent')
+            ->assertSet('show', true)
+            ->assertSee(self::BANNER_TEXT)
+            ->call('decline')
+            ->assertDispatched('cookie-consent-revoked');
+
+        $this->assertLessThan(time(), Cookie::queued(self::CONSENT_COOKIE)->getExpiresTime());
     }
 
     public function test_no_tracking_scripts_are_rendered_without_configured_ids(): void

@@ -21,7 +21,7 @@
                         <a href="{{ route('doctors') }}" wire:navigate class="btn btn-primary">
                             Запознай се с екипа <i class="fas fa-arrow-right text-sm"></i>
                         </a>
-                        <a href="{{ route('contact') }}" wire:navigate data-track="book" class="btn btn-ghost">
+                        <a href="{{ route('contact') }}" data-booking class="btn btn-ghost">
                             <i class="fas fa-calendar-check text-brand-500"></i> Запази час
                         </a>
                     </div>
