@@ -16,7 +16,7 @@
             </p>
 
             <div class="mt-8 flex flex-wrap items-center gap-4">
-                <a href="{{ route('contact') }}" wire:navigate data-track="book" class="btn btn-primary">
+                <a href="{{ route('contact') }}" data-booking class="btn btn-primary">
                     <i class="fas fa-calendar-check"></i> Запази час
                 </a>
                 <a href="#intro" class="btn btn-outline-light">
@@ -120,6 +120,46 @@
         </div>
     </section>
 
+    {{-- ==================================================== LATEST NEWS --}}
+    @if ($latestPosts->isNotEmpty())
+        <section id="novini" class="scroll-mt-20 bg-white py-20 lg:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+                    <div class="max-w-2xl">
+                        <span class="eyebrow">Блог</span>
+                        <h2 class="mt-4 font-display text-3xl md:text-4xl font-extrabold text-ink-900">
+                            Последни <span class="gradient-text">новини</span>
+                        </h2>
+                        <p class="mt-4 text-lg text-ink-500">Конгреси, нови услуги и здравни съвети от нашия екип.</p>
+                    </div>
+                    <a href="{{ route('blog') }}" wire:navigate class="btn btn-ghost shrink-0">
+                        Всички статии <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+
+                <div class="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($latestPosts as $post)
+                        <a href="{{ route('blog.show', $post->slug) }}" wire:navigate wire:key="home-post-{{ $post->id }}"
+                            class="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-glow">
+                            <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-brand-500 to-brand-700">
+                                <x-post-cover :post="$post" />
+                            </div>
+                            <div class="flex flex-1 flex-col p-6">
+                                <span class="text-xs text-ink-400">{{ $post->created_at?->translatedFormat('d F Y') }}</span>
+                                <h3 class="mt-2 font-display text-lg font-bold leading-snug text-ink-900 transition group-hover:text-brand-700">
+                                    {{ \Illuminate\Support\Str::limit($post->title, 90) }}
+                                </h3>
+                                <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-700">
+                                    Прочети <i class="fas fa-arrow-right text-xs transition group-hover:translate-x-1"></i>
+                                </span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- =========================================================== CTA --}}
     <section class="bg-white pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,7 +177,7 @@
                         Не отлагайте грижата за здравето си. Запишете час днес — ние сме насреща.
                     </p>
                     <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-                        <a href="{{ route('contact') }}" wire:navigate data-track="book"
+                        <a href="{{ route('contact') }}" data-booking
                             class="btn bg-white text-brand-700 hover:-translate-y-0.5 hover:shadow-lg">
                             <i class="fas fa-calendar-check"></i> Запази час
                         </a>

@@ -42,7 +42,7 @@
                 @if ($rest->isNotEmpty())
                     <div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($rest as $post)
-                            @php $mins = max(1, (int) ceil(str_word_count(strip_tags($post->content)) / 180)); @endphp
+                            @php $mins = $post->readingMinutes(); @endphp
                             <article wire:key="post-{{ $post->id }}"
                                 class="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-glow">
                                 <a href="/blog/{{ $post->slug }}" wire:navigate
@@ -76,6 +76,18 @@
                                 </div>
                             </article>
                         @endforeach
+                    </div>
+                @endif
+
+                @if ($hasMore)
+                    <div class="mt-12 text-center">
+                        <button type="button" wire:click="showMore" wire:loading.attr="disabled" wire:target="showMore"
+                            class="btn btn-ghost disabled:opacity-70">
+                            <span wire:loading.remove wire:target="showMore">Покажи още статии <i class="fas fa-arrow-down text-sm"></i></span>
+                            <span wire:loading wire:target="showMore" class="inline-flex items-center gap-2">
+                                <i class="fas fa-spinner fa-spin"></i> Зареждане…
+                            </span>
+                        </button>
                     </div>
                 @endif
             @else

@@ -53,7 +53,7 @@ class PublicPagesTest extends TestCase
                 '/contact',
                 Contact::class,
                 'Свържете се с нас | Медицински кабинет Гоновски',
-                'Изпратете съобщение',
+                'Изпратете запитване',
             ],
             'blog' => [
                 '/blog',

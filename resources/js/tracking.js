@@ -9,7 +9,7 @@
  * Tracked conversions:
  *   phone_call_click      — clicks on tel: links
  *   whatsapp_click        — clicks on wa.me links
- *   book_appointment_click— clicks on "Запази час" (data-track="book") + SuperDoc links
+ *   book_appointment_click— clicks on SuperDoc links (and any data-track="book" link)
  *   contact_form_submit   — successful contact form submission (Livewire event)
  */
 
@@ -63,6 +63,18 @@ document.addEventListener('livewire:init', () => {
     // Successful contact form submission
     window.Livewire.on('contact-submitted', () => {
         fire('contact_form_submit', {}, 'form');
+    });
+
+    // Consent withdrawn from the footer "Бисквитки" link -> lock Google storage again
+    window.Livewire.on('cookie-consent-revoked', () => {
+        if (typeof window.gtag === 'function') {
+            window.gtag('consent', 'update', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+            });
+        }
     });
 
     // Cookie consent accepted -> unlock Google storage

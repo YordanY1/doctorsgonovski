@@ -3,40 +3,52 @@
 namespace Tests\Feature;
 
 use App\Mail\ContactFormMail;
+use App\Models\ContactMessage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ContactFormMailTest extends TestCase
 {
-    /**
-     * @param  array<string, string>  $overrides
-     * @return array{fullName: string, emailAddress: string, subject: string, message: string}
-     */
-    private function payload(array $overrides = []): array
-    {
-        return array_merge([
-            'fullName' => 'Мария Иванова',
-            'emailAddress' => 'maria@example.com',
-            'subject' => 'Въпрос за кардиологичен преглед',
-            'message' => "Здравейте,\nкога има свободни часове?",
-        ], $overrides);
-    }
+    use RefreshDatabase;
 
     public function test_mail_has_the_expected_subject_and_renders_submitted_data(): void
     {
-        $mailable = new ContactFormMail($this->payload());
+        $mailable = new ContactFormMail(ContactMessage::factory()->create([
+            'name' => 'Мария Иванова',
+            'phone' => '+359 888 123 456',
+            'email' => 'maria@example.com',
+            'doctor' => 'kulevska-gonovska',
+            'message' => "Здравейте,\nкога има свободни часове?",
+        ]));
 
-        $mailable->assertHasSubject('Ново съобщение от контактната форма');
+        $mailable->assertHasSubject('Запитване от сайта: Мария Иванова → Д-р Иванка Кулевска-Гоновска');
+        $mailable->assertHasReplyTo('maria@example.com', 'Мария Иванова');
         $mailable->assertSeeInHtml('Мария Иванова');
+        $mailable->assertSeeInHtml('href="tel:+359888123456"', false);
         $mailable->assertSeeInHtml('mailto:maria@example.com', false);
-        $mailable->assertSeeInHtml('Въпрос за кардиологичен преглед');
+        $mailable->assertSeeInHtml('Д-р Иванка Кулевска-Гоновска');
         $mailable->assertSeeInHtml('Здравейте,<br />'."\n".'кога има свободни часове?', false);
+    }
+
+    public function test_mail_without_email_or_doctor_says_so(): void
+    {
+        $mailable = new ContactFormMail(ContactMessage::factory()->create([
+            'name' => 'Иван Петров',
+            'email' => null,
+            'doctor' => null,
+        ]));
+
+        $mailable->assertHasSubject('Запитване от сайта: Иван Петров');
+        $mailable->assertSeeInHtml('не е посочен');
+        $mailable->assertSeeInHtml('не е избран');
+        $mailable->assertDontSeeInHtml('mailto:', false);
     }
 
     public function test_mail_escapes_html_submitted_through_the_public_form(): void
     {
-        $mailable = new ContactFormMail($this->payload([
-            'fullName' => '<b>Name</b>',
-            'subject' => '<img src=x onerror=alert(1)>',
+        $mailable = new ContactFormMail(ContactMessage::factory()->create([
+            'name' => '<b>Name</b>',
+            'phone' => '<img src=x onerror=alert(1)>',
             'message' => '<script>alert("xss")</script> message body',
         ]));
 

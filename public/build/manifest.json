@@ -32,12 +32,28 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C_RDHztX.css",
+    "file": "assets/app-AAOGdkWF.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/fonts/inter-cyrillic.woff2": {
+    "file": "assets/inter-cyrillic-CURzppor.woff2",
+    "src": "resources/fonts/inter-cyrillic.woff2"
+  },
+  "resources/fonts/inter-latin.woff2": {
+    "file": "assets/inter-latin-mqLzvy-Z.woff2",
+    "src": "resources/fonts/inter-latin.woff2"
+  },
+  "resources/fonts/sofia-sans-cyrillic.woff2": {
+    "file": "assets/sofia-sans-cyrillic-DAkkbuvK.woff2",
+    "src": "resources/fonts/sofia-sans-cyrillic.woff2"
+  },
+  "resources/fonts/sofia-sans-latin.woff2": {
+    "file": "assets/sofia-sans-latin-CraKyNeV.woff2",
+    "src": "resources/fonts/sofia-sans-latin.woff2"
+  },
   "resources/js/app.js": {
-    "file": "assets/app-CY25uB8C.js",
+    "file": "assets/app-BcRksioV.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

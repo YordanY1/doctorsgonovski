@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Pages\Blog;
 use App\Livewire\Pages\BlogPost;
 use App\Models\Post;
 use Database\Factories\PostFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\Concerns\InteractsWithAdminPanel;
 use Tests\TestCase;
 
@@ -205,5 +207,69 @@ class BlogTest extends TestCase
         $this->assertSame(1, substr_count($html, 'fa-play'));
         $this->assertStringContainsString('alt="'.e($reel->title).'"', $html);
         $this->assertStringContainsString('alt="'.e($article->title).'"', $html);
+    }
+
+    public function test_reading_time_counts_cyrillic_words(): void
+    {
+        $post = PostFactory::new()->make([
+            'content' => '<p>'.str_repeat('Профилактиката на сърцето е важна. ', 90).'</p>',
+        ]);
+
+        $this->assertSame(3, $post->readingMinutes());
+        $this->assertSame(1, PostFactory::new()->make(['content' => '<p>Кратко.</p>'])->readingMinutes());
+    }
+
+    public function test_dates_are_shown_in_bulgarian(): void
+    {
+        $post = PostFactory::new()->create(['created_at' => '2026-12-08 10:00:00']);
+
+        $this->get(route('blog'))->assertOk()->assertSee('08 декември 2026')->assertDontSee('December');
+        $this->get(route('blog.show', $post->slug))->assertOk()->assertSee('08 декември 2026');
+    }
+
+    public function test_a_shared_article_shows_its_own_cover_and_is_described_for_google(): void
+    {
+        $post = PostFactory::new()->create([
+            'title' => 'Нов апарат за ехокардиография',
+            'image' => 'blogs/echo.jpg',
+            'published_at' => '2026-11-04 15:27:27',
+        ]);
+
+        $response = $this->get(route('blog.show', $post->slug))
+            ->assertOk()
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->assertSee('<meta property="og:image" content="'.asset('storage/blogs/echo.jpg').'">', false);
+
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', (string) $response->getContent(), $blocks);
+        $article = json_decode(end($blocks[1]), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame('BlogPosting', $article['@type']);
+        $this->assertSame('Нов апарат за ехокардиография', $article['headline']);
+        $this->assertSame([asset('storage/blogs/echo.jpg')], $article['image']);
+        $this->assertStringStartsWith('2026-11-04T15:27:27', $article['datePublished']);
+        $this->assertSame(route('blog.show', $post->slug), $article['mainEntityOfPage']);
+
+        $this->get(route('blog'))
+            ->assertSee('<meta property="og:type" content="website">', false)
+            ->assertSee('<meta property="og:image" content="'.asset('images/logo_heart-1.png').'">', false);
+    }
+
+    public function test_the_blog_shows_thirteen_articles_and_more_on_request(): void
+    {
+        foreach (range(1, 30) as $daysAgo) {
+            PostFactory::new()->create(['title' => "Статия {$daysAgo} дни назад", 'created_at' => now()->subDays($daysAgo)]);
+        }
+
+        Livewire::test(Blog::class)
+            ->assertViewHas('posts', fn ($posts): bool => $posts->count() === 13)
+            ->assertSee('Статия 13 дни назад')
+            ->assertDontSee('Статия 14 дни назад')
+            ->assertSee('Покажи още статии')
+            ->call('showMore')
+            ->assertViewHas('posts', fn ($posts): bool => $posts->count() === 25)
+            ->call('showMore')
+            ->assertViewHas('posts', fn ($posts): bool => $posts->count() === 30)
+            ->assertSee('Статия 30 дни назад')
+            ->assertDontSee('Покажи още статии');
     }
 }

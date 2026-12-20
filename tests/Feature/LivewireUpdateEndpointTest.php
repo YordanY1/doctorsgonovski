@@ -57,8 +57,9 @@ class LivewireUpdateEndpointTest extends TestCase
 
         $response = $this->callLivewire($updateUri, $snapshot, updates: [
             'fullName' => 'Петър Георгиев',
+            'phone' => '0888 123 456',
             'emailAddress' => 'petar@example.com',
-            'subject' => 'Консултация',
+            'doctor' => 'gonovski',
             'message' => 'Искам консултация с ортопед за болка в коляното.',
         ], calls: [
             ['path' => '', 'method' => 'send', 'params' => []],
@@ -76,9 +77,10 @@ class LivewireUpdateEndpointTest extends TestCase
 
         Mail::assertSent(
             ContactFormMail::class,
-            fn (ContactFormMail $mail): bool => $mail->hasTo('kristijangonovski@gmail.com')
-                && $mail->data['emailAddress'] === 'petar@example.com',
+            fn (ContactFormMail $mail): bool => $mail->hasTo('g.kristijan@yahoo.com')
+                && $mail->contactMessage->email === 'petar@example.com',
         );
+        $this->assertDatabaseHas('contact_messages', ['phone' => '0888 123 456', 'doctor' => 'gonovski']);
     }
 
     public function test_contact_form_validation_errors_are_returned_by_the_update_endpoint(): void
@@ -98,7 +100,7 @@ class LivewireUpdateEndpointTest extends TestCase
         $updatedSnapshot = json_decode($response->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertEqualsCanonicalizing(
-            ['fullName', 'emailAddress', 'subject', 'message'],
+            ['fullName', 'phone', 'emailAddress', 'message'],
             array_keys($updatedSnapshot['memo']['errors']),
         );
         $this->assertFalse($updatedSnapshot['data']['success']);

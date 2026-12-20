@@ -17,3 +17,7 @@ Schedule::command('sitemap:generate')
     ->dailyAt('03:00')
     ->timezone('Europe/Sofia')
     ->withoutOverlapping();
+
+Schedule::command('posts:thumbnails')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping();

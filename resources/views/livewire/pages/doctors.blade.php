@@ -53,7 +53,7 @@
                 <h2 class="font-display text-2xl md:text-3xl font-extrabold text-white">Нуждаете се от преглед?</h2>
                 <p class="mx-auto mt-3 max-w-xl text-white/90">Свържете се с нас за удобен час при подходящия специалист.</p>
                 <div class="mt-7 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('contact') }}" wire:navigate data-track="book" class="btn bg-white text-brand-700 hover:-translate-y-0.5">
+                    <a href="{{ route('contact') }}" data-booking class="btn bg-white text-brand-700 hover:-translate-y-0.5">
                         <i class="fas fa-calendar-check"></i> Запази час
                     </a>
                     <a href="tel:+359897707804" class="btn btn-outline-light">
